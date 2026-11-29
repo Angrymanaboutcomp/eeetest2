@@ -161,8 +161,24 @@ export const rm_white_test = {
     { object: 'obj_markerC', x: 300, y: 14 },
     // Bottom edge wall (y = 480..500)
     { object: 'obj_solidblock', x: 0, y: 480, props: { image_xscale: 32, image_yscale: 1 } },
-    // Left edge wall (x = -20..0)
-    { object: 'obj_solidblock', x: -20, y: 0, props: { image_xscale: 1, image_yscale: 24 } },
+    // Split left edge walls (x = -20..0) leaving centered west doorway (y = 180..280)
+    { object: 'obj_solidblock', x: -20, y: 0, props: { image_xscale: 1, image_yscale: 9 } },
+    { object: 'obj_solidblock', x: -20, y: 280, props: { image_xscale: 1, image_yscale: 10 } },
+    // West doorway leading to rm_cliffs (entrance = 2 -> obj_markerB, facing left)
+    {
+      object: 'obj_doorE_musfade',
+      x: -4,
+      y: 180,
+      props: {
+        image_xscale: 1,
+        image_yscale: 5,
+        doorRoom: 'rm_cliffs',
+        doorEntrance: 2,
+        doorFacing: 3,
+      },
+    },
+    // Return marker when arriving from rm_cliffs (entrance = 5)
+    { object: 'obj_markerD', x: 40, y: 220 },
     // Right doorway leading to rm_black_test (entrance = 1, facing right)
     {
       object: 'obj_doorA_musfade',
@@ -245,9 +261,13 @@ export const rm_white_test = {
     const krisStartX = loadedSpawn ? loadedSpawn.x : 340;
     const krisStartY = loadedSpawn ? loadedSpawn.y : 210;
 
-    // Spawn Kris (obj_mainchara.create() handles entrance 2 -> obj_markerB, entrance 4 -> obj_markerC)
+    // Spawn Kris (obj_mainchara.create() handles entrance 2 -> obj_markerB, 4 -> obj_markerC, 5 -> obj_markerD)
     const kris = instance_create(krisStartX, krisStartY, 'obj_mainchara');
-    const returningViaDoor = kris && (kris.cameFromEntrance === 2 || kris.cameFromEntrance === 4);
+    const returningViaDoor = kris && (
+      kris.cameFromEntrance === 2 ||
+      kris.cameFromEntrance === 4 ||
+      kris.cameFromEntrance === 5
+    );
 
     if (returningViaDoor || loadedSpawn) {
       const susie = scr_makecaterpillar(kris.x - 6, kris.y - 16, 2, 0);

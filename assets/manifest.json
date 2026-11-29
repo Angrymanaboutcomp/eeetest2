@@ -3,12 +3,12 @@
     "game": "DELTARUNE Chapter 2",
     "gmlFilesCount": 5840,
     "spriteTotalInData": 3382,
-    "spriteExportedCount": 945,
-    "spriteFrameCount": 3032,
+    "spriteExportedCount": 959,
+    "spriteFrameCount": 3058,
     "fontCount": 13,
     "soundTotalInData": 345,
     "soundExportedCount": 345,
-    "musicCount": 7,
+    "musicCount": 8,
     "objectCount": 1328
   },
   "sprites": {
@@ -10169,6 +10169,27 @@
         "assets/sprites/spr_solidenemy_0.png"
       ]
     },
+    "spr_swordarea": {
+      "name": "spr_swordarea",
+      "width": 40,
+      "height": 40,
+      "xorigin": 0,
+      "yorigin": 0,
+      "bbox": {
+        "left": 0,
+        "right": 39,
+        "top": 0,
+        "bottom": 39
+      },
+      "bboxmode": 1,
+      "sepmasks": "AxisAlignedRect",
+      "playbackSpeed": 1,
+      "playbackSpeedType": "FramesPerGameFrame",
+      "frameCount": 1,
+      "frames": [
+        "assets/sprites/spr_swordarea_0.png"
+      ]
+    },
     "spr_solidenemy_b": {
       "name": "spr_solidenemy_b",
       "width": 40,
@@ -10251,6 +10272,48 @@
       "frameCount": 1,
       "frames": [
         "assets/sprites/spr_solidwide_0.png"
+      ]
+    },
+    "spr_diamondbullet": {
+      "name": "spr_diamondbullet",
+      "width": 33,
+      "height": 32,
+      "xorigin": 16,
+      "yorigin": 15,
+      "bbox": {
+        "left": 10,
+        "right": 23,
+        "top": 14,
+        "bottom": 17
+      },
+      "bboxmode": 2,
+      "sepmasks": "Precise",
+      "playbackSpeed": 1,
+      "playbackSpeedType": "FramesPerGameFrame",
+      "frameCount": 1,
+      "frames": [
+        "assets/sprites/spr_diamondbullet_0.png"
+      ]
+    },
+    "spr_diamondbullet_form": {
+      "name": "spr_diamondbullet_form",
+      "width": 33,
+      "height": 32,
+      "xorigin": 16,
+      "yorigin": 15,
+      "bbox": {
+        "left": 10,
+        "right": 22,
+        "top": 13,
+        "bottom": 17
+      },
+      "bboxmode": 2,
+      "sepmasks": "Precise",
+      "playbackSpeed": 1,
+      "playbackSpeedType": "FramesPerGameFrame",
+      "frameCount": 1,
+      "frames": [
+        "assets/sprites/spr_diamondbullet_form_0.png"
       ]
     },
     "spr_heartoutline": {
@@ -13860,6 +13923,27 @@
         "assets/sprites/spr_ralseib_shock_enemy_0.png"
       ]
     },
+    "spr_diamondbullet_vert": {
+      "name": "spr_diamondbullet_vert",
+      "width": 33,
+      "height": 33,
+      "xorigin": 16,
+      "yorigin": 16,
+      "bbox": {
+        "left": 14,
+        "right": 18,
+        "top": 11,
+        "bottom": 22
+      },
+      "bboxmode": 2,
+      "sepmasks": "Precise",
+      "playbackSpeed": 1,
+      "playbackSpeedType": "FramesPerGameFrame",
+      "frameCount": 1,
+      "frames": [
+        "assets/sprites/spr_diamondbullet_vert_0.png"
+      ]
+    },
     "spr_heartbullet": {
       "name": "spr_heartbullet",
       "width": 18,
@@ -14758,6 +14842,27 @@
         "assets/sprites/spr_hpslash_0.png"
       ]
     },
+    "spr_spadebullet": {
+      "name": "spr_spadebullet",
+      "width": 36,
+      "height": 34,
+      "xorigin": 18,
+      "yorigin": 17,
+      "bbox": {
+        "left": 10,
+        "right": 26,
+        "top": 12,
+        "bottom": 22
+      },
+      "bboxmode": 2,
+      "sepmasks": "Precise",
+      "playbackSpeed": 1,
+      "playbackSpeedType": "FramesPerGameFrame",
+      "frameCount": 1,
+      "frames": [
+        "assets/sprites/spr_spadebullet_0.png"
+      ]
+    },
     "spr_ja_bnamekris": {
       "name": "spr_ja_bnamekris",
       "width": 43,
@@ -15123,6 +15228,52 @@
       "frames": [
         "assets/sprites/spr_giantdarkdoor_0.png",
         "assets/sprites/spr_giantdarkdoor_1.png"
+      ]
+    },
+    "spr_dustpile": {
+      "name": "spr_dustpile",
+      "width": 63,
+      "height": 46,
+      "xorigin": 0,
+      "yorigin": 0,
+      "bbox": {
+        "left": 1,
+        "right": 61,
+        "top": 30,
+        "bottom": 46
+      },
+      "bboxmode": 2,
+      "sepmasks": "AxisAlignedRect",
+      "playbackSpeed": 1,
+      "playbackSpeedType": "FramesPerGameFrame",
+      "frameCount": 1,
+      "frames": [
+        "assets/sprites/spr_dustpile_0.png"
+      ]
+    },
+    "spr_dustpile_parts": {
+      "name": "spr_dustpile_parts",
+      "width": 63,
+      "height": 48,
+      "xorigin": 0,
+      "yorigin": 0,
+      "bbox": {
+        "left": 0,
+        "right": 62,
+        "top": 1,
+        "bottom": 46
+      },
+      "bboxmode": 0,
+      "sepmasks": "AxisAlignedRect",
+      "playbackSpeed": 1,
+      "playbackSpeedType": "FramesPerGameFrame",
+      "frameCount": 5,
+      "frames": [
+        "assets/sprites/spr_dustpile_parts_0.png",
+        "assets/sprites/spr_dustpile_parts_1.png",
+        "assets/sprites/spr_dustpile_parts_2.png",
+        "assets/sprites/spr_dustpile_parts_3.png",
+        "assets/sprites/spr_dustpile_parts_4.png"
       ]
     },
     "spr_blocktree_block": {
@@ -15766,6 +15917,29 @@
         "assets/sprites/spr_ja_dmenu_captions_5.png"
       ]
     },
+    "spr_eyepuzzle_marking": {
+      "name": "spr_eyepuzzle_marking",
+      "width": 20,
+      "height": 20,
+      "xorigin": 0,
+      "yorigin": 0,
+      "bbox": {
+        "left": 1,
+        "right": 17,
+        "top": 7,
+        "bottom": 11
+      },
+      "bboxmode": 0,
+      "sepmasks": "AxisAlignedRect",
+      "playbackSpeed": 1,
+      "playbackSpeedType": "FramesPerGameFrame",
+      "frameCount": 3,
+      "frames": [
+        "assets/sprites/spr_eyepuzzle_marking_0.png",
+        "assets/sprites/spr_eyepuzzle_marking_1.png",
+        "assets/sprites/spr_eyepuzzle_marking_2.png"
+      ]
+    },
     "spr_darkeye": {
       "name": "spr_darkeye",
       "width": 74,
@@ -15786,6 +15960,27 @@
       "frames": [
         "assets/sprites/spr_darkeye_0.png",
         "assets/sprites/spr_darkeye_1.png"
+      ]
+    },
+    "spr_magicalglass": {
+      "name": "spr_magicalglass",
+      "width": 20,
+      "height": 20,
+      "xorigin": 0,
+      "yorigin": 0,
+      "bbox": {
+        "left": 0,
+        "right": 19,
+        "top": 0,
+        "bottom": 19
+      },
+      "bboxmode": 0,
+      "sepmasks": "AxisAlignedRect",
+      "playbackSpeed": 1,
+      "playbackSpeedType": "FramesPerGameFrame",
+      "frameCount": 1,
+      "frames": [
+        "assets/sprites/spr_magicalglass_0.png"
       ]
     },
     "spr_darkbulb1_switch_1": {
@@ -18105,6 +18300,27 @@
       "frameCount": 1,
       "frames": [
         "assets/sprites/spr_cyber_Lanes_0.png"
+      ]
+    },
+    "bg_darktiles1": {
+      "name": "bg_darktiles1",
+      "width": 200,
+      "height": 800,
+      "xorigin": 0,
+      "yorigin": 0,
+      "bbox": {
+        "left": 0,
+        "right": 199,
+        "top": 0,
+        "bottom": 667
+      },
+      "bboxmode": 0,
+      "sepmasks": "AxisAlignedRect",
+      "playbackSpeed": 15,
+      "playbackSpeedType": "FramesPerSecond",
+      "frameCount": 1,
+      "frames": [
+        "assets/sprites/bg_darktiles1_0.png"
       ]
     },
     "spr_ja_city_mice_sign_02": {
@@ -21942,6 +22158,96 @@
       "frameCount": 1,
       "frames": [
         "assets/sprites/button_ps5_touchpad_0.png"
+      ]
+    },
+    "spr_wobblything": {
+      "name": "spr_wobblything",
+      "width": 39,
+      "height": 37,
+      "xorigin": 10,
+      "yorigin": 5,
+      "bbox": {
+        "left": 0,
+        "right": 33,
+        "top": 6,
+        "bottom": 35
+      },
+      "bboxmode": 0,
+      "sepmasks": "AxisAlignedRect",
+      "playbackSpeed": 1,
+      "playbackSpeedType": "FramesPerGameFrame",
+      "frameCount": 4,
+      "frames": [
+        "assets/sprites/spr_wobblything_0.png",
+        "assets/sprites/spr_wobblything_1.png",
+        "assets/sprites/spr_wobblything_2.png",
+        "assets/sprites/spr_wobblything_3.png"
+      ]
+    },
+    "spr_wobblebullet": {
+      "name": "spr_wobblebullet",
+      "width": 12,
+      "height": 12,
+      "xorigin": 0,
+      "yorigin": 0,
+      "bbox": {
+        "left": 4,
+        "right": 7,
+        "top": 4,
+        "bottom": 7
+      },
+      "bboxmode": 2,
+      "sepmasks": "AxisAlignedRect",
+      "playbackSpeed": 1,
+      "playbackSpeedType": "FramesPerGameFrame",
+      "frameCount": 1,
+      "frames": [
+        "assets/sprites/spr_wobblebullet_0.png"
+      ]
+    },
+    "spr_wobblything_evil": {
+      "name": "spr_wobblything_evil",
+      "width": 39,
+      "height": 37,
+      "xorigin": 10,
+      "yorigin": 5,
+      "bbox": {
+        "left": 0,
+        "right": 33,
+        "top": 6,
+        "bottom": 35
+      },
+      "bboxmode": 0,
+      "sepmasks": "AxisAlignedRect",
+      "playbackSpeed": 1,
+      "playbackSpeedType": "FramesPerGameFrame",
+      "frameCount": 4,
+      "frames": [
+        "assets/sprites/spr_wobblything_evil_0.png",
+        "assets/sprites/spr_wobblything_evil_1.png",
+        "assets/sprites/spr_wobblything_evil_2.png",
+        "assets/sprites/spr_wobblything_evil_3.png"
+      ]
+    },
+    "bg_darkoutline_tiles": {
+      "name": "bg_darkoutline_tiles",
+      "width": 240,
+      "height": 160,
+      "xorigin": 0,
+      "yorigin": 0,
+      "bbox": {
+        "left": 0,
+        "right": 239,
+        "top": 0,
+        "bottom": 131
+      },
+      "bboxmode": 0,
+      "sepmasks": "AxisAlignedRect",
+      "playbackSpeed": 15,
+      "playbackSpeedType": "FramesPerSecond",
+      "frameCount": 1,
+      "frames": [
+        "assets/sprites/bg_darkoutline_tiles_0.png"
       ]
     }
   },
@@ -151328,6 +151634,12 @@
       "url": "assets/mus/castletown.ogg",
       "format": "ogg",
       "sizeBytes": 1537218
+    },
+    "creepylandscape.ogg": {
+      "name": "creepylandscape.ogg",
+      "url": "assets/mus/creepylandscape.ogg",
+      "format": "ogg",
+      "sizeBytes": 856835
     },
     "man.ogg": {
       "name": "man.ogg",

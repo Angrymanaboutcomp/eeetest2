@@ -62,6 +62,7 @@ import { registerDoorObjects } from './gml/objects/obj_door.js';
 import { registerMusicerObjects } from './gml/objects/obj_musicer.js';
 import { registerBlocktreeObjects } from './gml/objects/obj_blocktree_bg.js';
 import { registerCityManObjects } from './gml/objects/obj_ch2_room_city_man.js';
+import { registerHazardObjects } from './gml/objects/obj_overworldbullet.js';
 import { registerSaveObjects } from './gml/objects/obj_savepoint.js';
 import { registerTimeObjects, obj_time } from './gml/scripts/scr_save.js';
 import { DEVICE_OBACK_4 } from './gml/objects/DEVICE_OBACK_4.js';
@@ -73,6 +74,7 @@ import { registerPlaceMenuRoom } from './rooms/PLACE_MENU.js';
 import { registerWhiteTestRoom } from './rooms/rm_white_test.js';
 import { registerBlackTestRoom } from './rooms/rm_black_test.js';
 import { registerManTreeRoom } from './rooms/rm_man_tree.js';
+import { registerCliffsRoom } from './rooms/rm_cliffs.js';
 import { createModAPI } from './mods/ModAPI.js';
 import { ENABLED as EXAMPLE_MOD_ENABLED, initExampleMod } from './mods/example_mod.js';
 
@@ -342,6 +344,7 @@ export async function bootstrap(options = {}) {
   registerMusicerObjects(instances);
   registerBlocktreeObjects(instances);
   registerCityManObjects(instances);
+  registerHazardObjects(instances);
   registerSaveObjects(instances);
   registerTimeObjects(instances);
 
@@ -360,6 +363,7 @@ export async function bootstrap(options = {}) {
   registerWhiteTestRoom(roomManager);
   registerBlackTestRoom(roomManager);
   registerManTreeRoom(roomManager);
+  registerCliffsRoom(roomManager);
 
   // Prefetch initial room music bytes (no AudioContext created before user click)
   bootState.statusText = 'LOADING MUSIC...';

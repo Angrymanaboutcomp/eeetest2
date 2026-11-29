@@ -334,6 +334,14 @@ function buildLang() {
 
 function main() {
   const spritesMeta = readJson(path.join(RAW_DUMP_DIR, 'sprites_meta.json'));
+  const ch1SpritesMetaPath = path.join(RAW_DUMP_DIR, 'ch1', 'raw_dump', 'sprites_meta.json');
+  let mergedSpritesMeta = spritesMeta;
+  if (fs.existsSync(ch1SpritesMetaPath)) {
+    const ch1SpritesMeta = readJson(ch1SpritesMetaPath);
+    const seenSpriteNames = new Set(spritesMeta.map((s) => s?.name).filter(Boolean));
+    const ch1Extras = ch1SpritesMeta.filter((s) => s?.name && !seenSpriteNames.has(s.name));
+    mergedSpritesMeta = [...spritesMeta, ...ch1Extras];
+  }
   const fontsMeta = readJson(path.join(RAW_DUMP_DIR, 'fonts_meta.json'));
   const soundsMeta = readJson(path.join(RAW_DUMP_DIR, 'sounds_meta.json'));
   const objectsMeta = readJson(path.join(RAW_DUMP_DIR, 'objects_meta.json'));
@@ -342,7 +350,7 @@ function main() {
     ? fs.readdirSync(path.join(RAW_DUMP_DIR, 'gml')).filter((f) => f.endsWith('.gml')).length
     : 0;
 
-  const { sprites, exportedCount: spriteCount, totalFramesVerified, partialSprites } = buildSprites(spritesMeta);
+  const { sprites, exportedCount: spriteCount, totalFramesVerified, partialSprites } = buildSprites(mergedSpritesMeta);
   const { fonts, verifiedCount: fontCount, totalGlyphs } = buildFonts(fontsMeta);
   const { sounds, verifiedCount: soundCount } = buildSounds(soundsMeta);
   const { music, musicCount } = buildMusic();

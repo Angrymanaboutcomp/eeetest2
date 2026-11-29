@@ -62,11 +62,15 @@ export class obj_mainchara extends GMObject {
     this.battlemode = 0;
     this.battleheart = this.instance_create(this.x, this.y, 'obj_overworldheart');
     if (this.battleheart) {
+      this.battleheart.sprite_index = 'spr_heart_outline2';
+      this.battleheart.depth = 0;
       this.battleheart.image_alpha = 0;
       this.battleheart.image_speed = 0;
     }
     this.battlealpha = 0;
     this.becamebattle = 0;
+    this.hurt = 0;
+    this.hurttimer = 0;
     this.sliding = 0;
     this.becamesword = 0;
     this.swordmode = 0;
@@ -148,23 +152,30 @@ export class obj_mainchara extends GMObject {
           global.flag[21] = -10;
           this.roomenterfreezeend = 1;
         }
-        const markerNames = {
-          1: 'obj_markerA',
-          2: 'obj_markerB',
-          3: 'obj_markerC',
-          4: 'obj_markerD',
-          5: 'obj_markerE',
-          6: 'obj_markerF',
-          18: 'obj_markerr',
-          19: 'obj_markers',
-          20: 'obj_markert',
-          21: 'obj_markeru',
-          22: 'obj_markerv',
-          23: 'obj_markerw',
-          24: 'obj_markerX',
+        const markerCandidates = {
+          1: ['obj_markerA'],
+          2: ['obj_markerB'],
+          3: ['obj_markerC'],
+          // Ch1 maps entrance 4 -> obj_markerC, 5 -> obj_markerD, 6 -> obj_markerE, 7 -> obj_markerF;
+          // fall back to Ch2 ordering if Ch1 marker isn't present in the room.
+          4: ['obj_markerC', 'obj_markerD'],
+          5: ['obj_markerD', 'obj_markerE'],
+          6: ['obj_markerE', 'obj_markerF'],
+          7: ['obj_markerF'],
+          18: ['obj_markerr'],
+          19: ['obj_markers'],
+          20: ['obj_markert'],
+          21: ['obj_markeru'],
+          22: ['obj_markerv'],
+          23: ['obj_markerw'],
+          24: ['obj_markerX'],
         };
-        const targetMarker = markerNames[global.entrance];
-        const markerInst = targetMarker ? this.instance_find(targetMarker, 0) : noone;
+        const candidates = markerCandidates[global.entrance] || [];
+        let markerInst = noone;
+        for (let i = 0; i < candidates.length; i += 1) {
+          markerInst = this.instance_find(candidates[i], 0);
+          if (markerInst) break;
+        }
         if (markerInst) {
           this.x = markerInst.x;
           this.y = markerInst.y;
@@ -251,6 +262,78 @@ export class obj_mainchara extends GMObject {
       }
     }
     return noone;
+  }
+
+  _segmentIntersectsBox(x1, y1, x2, y2, box) {
+    if (!box) return false;
+    let t0 = 0;
+    let t1 = 1;
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const checks = [
+      [-dx, x1 - box.minX],
+      [dx, box.maxX - x1],
+      [-dy, y1 - box.minY],
+      [dy, box.maxY - y1],
+    ];
+    for (let i = 0; i < 4; i += 1) {
+      const p = checks[i][0];
+      const q = checks[i][1];
+      if (Math.abs(p) < 1e-9) {
+        if (q < 0) return false;
+      } else {
+        const r = q / p;
+        if (p < 0) {
+          if (r > t1) return false;
+          if (r > t0) t0 = r;
+        } else {
+          if (r < t0) return false;
+          if (r < t1) t1 = r;
+        }
+      }
+    }
+    return t0 <= t1;
+  }
+
+  _checkOverworldBulletHits() {
+    if (!this._manager) return;
+    const bullets = this._manager.findMatching('obj_overworldbulletparent');
+    if (!bullets.length) return;
+
+    const rectBox = {
+      minX: this.x + 12,
+      maxX: this.x + 27,
+      minY: this.y + 40,
+      maxY: this.y + 49,
+    };
+    const l1x1 = this.x + 12;
+    const l1y1 = this.y + 49;
+    const l2x1 = this.x + 26;
+    const l2y1 = this.y + 49;
+    const tipX = this.x + 19;
+    const tipY = this.y + 57;
+
+    for (let i = 0; i < bullets.length; i += 1) {
+      if ((global.inv ?? 0) >= 0) break;
+      const b = bullets[i];
+      if (!b || b.destroyed || b.active !== 1) continue;
+      const bBox = b.getBoundingBox();
+      if (!bBox) continue;
+
+      const hitRect =
+        rectBox.minX < bBox.maxX &&
+        rectBox.maxX > bBox.minX &&
+        rectBox.minY < bBox.maxY &&
+        rectBox.maxY > bBox.minY;
+      const hitTriangle =
+        hitRect ||
+        this._segmentIntersectsBox(l1x1, l1y1, tipX, tipY, bBox) ||
+        this._segmentIntersectsBox(l2x1, l2y1, tipX, tipY, bBox);
+
+      if (hitTriangle && typeof b.event_user === 'function') {
+        b.event_user(5);
+      }
+    }
   }
 
   _triggerInteract(target, oppositeFacing) {
@@ -726,9 +809,41 @@ export class obj_mainchara extends GMObject {
         doorHit.event_user(9);
       }
     }
+
+    if (this.hurt === 1) {
+      this.hurttimer += 1;
+      if (this.hurttimer > 15) {
+        this.hurttimer = 0;
+        this.hurt = 0;
+      }
+    }
+
+    // Overworld bullet / heart hitbox collision (Source: obj_mainchara_Step_0.gml)
+    if (this.battlemode === 1) {
+      global.inv -= 1;
+      if (global.inv < 0 && global.interact !== 3) {
+        this._checkOverworldBulletHits();
+      }
+    }
   }
 
   endStep() {
+    if (this.battlemode === 1) {
+      this.becamebattle = 1;
+      if (this.battlealpha < 0.8 && this.drawbattlemode) {
+        this.battlealpha = Math.min(0.8, this.battlealpha + 0.04);
+      }
+      global.heartx = (this.x + 12) - __view_get(e__VW.XView, 0);
+      global.hearty = (this.y + 40) - __view_get(e__VW.YView, 0);
+    } else if (this.battlealpha > 0) {
+      this.battlealpha = Math.max(0, this.battlealpha - 0.08);
+    }
+
+    if (this.battleheart) {
+      this.battleheart.image_alpha = this.battlealpha;
+      this.battleheart.x = this.x + 12;
+      this.battleheart.y = this.y + 40;
+    }
     if (global.chapter === 2 && this.instance_exists('obj_gigaqueen_enemy')) {
       return;
     }
@@ -777,6 +892,12 @@ export class obj_mainchara extends GMObject {
   }
 
   draw(renderer) {
+    const hurtFlash = this.hurt === 1 && (Math.floor(this.hurttimer / 2) % 2 === 0);
+    const prevBlend = this.image_blend;
+    if (hurtFlash) {
+      this.image_blend = c_red;
+    }
+
     if (this.swordmode === 0) {
       this.draw_self(renderer);
     }
@@ -796,14 +917,8 @@ export class obj_mainchara extends GMObject {
     }
 
     if (this.battlemode === 1) {
-      this.becamebattle = 1;
-      if (this.battlealpha < 0.8 && this.drawbattlemode) {
-        this.battlealpha += 0.04;
-      }
       global.heartx = (this.x + 12) - __view_get(e__VW.XView, 0);
       global.hearty = (this.y + 40) - __view_get(e__VW.YView, 0);
-    } else if (this.battlealpha > 0) {
-      this.battlealpha -= 0.08;
     }
 
     if (this.battleheart) {
@@ -821,7 +936,13 @@ export class obj_mainchara extends GMObject {
       } else if (this.sprite_index === 'spr_krisd_slide') {
         draw_sprite_ext('spr_krisd_slide_heart', this.image_index, this.x, this.y, this.image_xscale, this.image_yscale, 0, this.image_blend, this.battlealpha);
       }
-      draw_sprite_ext('spr_heart_outline2', 0, this.x + 12, this.y + 40, 1, 1, 0, c_white, this.battlealpha * 2);
+      const invBlink = (global.inv ?? 0) > 0 && (Math.floor(global.inv / 2) % 2 === 1);
+      const outlineAlpha = invBlink ? this.battlealpha * 0.6 : this.battlealpha * 2;
+      draw_sprite_ext('spr_heart_outline2', 0, this.x + 12, this.y + 40, 1, 1, 0, hurtFlash ? c_red : c_white, outlineAlpha);
+    }
+
+    if (hurtFlash) {
+      this.image_blend = prevBlend;
     }
 
     if (this.battlemode === 4) {

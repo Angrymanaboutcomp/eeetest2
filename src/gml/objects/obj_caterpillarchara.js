@@ -5,6 +5,7 @@
  */
 
 import { GMObject } from '../../engine/Instance.js';
+import { c_red } from '../../engine/Renderer.js';
 import { global } from '../globals.js';
 import {
   scr_depth,
@@ -94,11 +95,28 @@ export class obj_caterpillarchara extends GMObject {
     this.init = 0;
     this.forget = 0;
     this.ignoredepth = 0;
+    this.hurt = 0;
+    this.hurttimer = 0;
 
     // Optional interaction support (used in rm_white_test for party talks)
     this.myinteract = 0;
     this.interactable = false;
     this.onInteract = null;
+  }
+
+  _syncCharInstanceSlot() {
+    if (!Array.isArray(global.charinstance)) return;
+    if (Array.isArray(global.cinstance)) {
+      const idx = global.cinstance.indexOf(this);
+      if (idx !== -1) {
+        global.charinstance[idx + 1] = this;
+        return;
+      }
+    }
+    const slot = this.target === 24 ? 1 : (this.target === 12 ? 0 : -1);
+    if (slot >= 0) {
+      global.charinstance[slot + 1] = this;
+    }
   }
 
   _applyFacingSprite(dirVal) {
@@ -283,5 +301,30 @@ export class obj_caterpillarchara extends GMObject {
         this.depth += 20;
       }
     }
+
+    this._syncCharInstanceSlot();
+    if (this.sprite_height > 0) {
+      this.myheight = this.sprite_height;
+    }
+    if (this.hurt === 1) {
+      this.hurttimer += 1;
+      if (this.hurttimer > 15) {
+        this.hurttimer = 0;
+        this.hurt = 0;
+      }
+    }
+  }
+
+  draw(renderer) {
+    if (!renderer) return;
+    const hurtFlash = this.hurt === 1 && (Math.floor(this.hurttimer / 2) % 2 === 0);
+    if (hurtFlash) {
+      const prevBlend = this.image_blend;
+      this.image_blend = c_red;
+      this.draw_self(renderer);
+      this.image_blend = prevBlend;
+      return;
+    }
+    this.draw_self(renderer);
   }
 }

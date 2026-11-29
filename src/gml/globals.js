@@ -545,6 +545,11 @@ export function scr_gamestart(hooks = null, g = global) {
   g.remy = new Array(76).fill(0);
   g.remfacing = new Array(76).fill(0);
   g.battledf = [0, 0, 0];
+  g.targeted = [0, 0, 0, 0];
+  g.charspecial = [0, 0, 0];
+  g.damage_cache = [];
+  g.damagefont = 'spr_numbersfontbig';
+  g.damagefontgold = 'spr_numbersfontbig_gold';
   g.heartx = 0;
   g.hearty = 0;
 

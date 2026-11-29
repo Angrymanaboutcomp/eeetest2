@@ -4,8 +4,8 @@
  * - gml_Object_obj_fadeout_*.gml & gml_GlobalScript_scr_fadeout.gml
  * - gml_Object_obj_persistentfadein_*.gml & gml_GlobalScript_scr_fadein.gml
  * - gml_Object_obj_doorparent_*.gml
- * - gml_Object_obj_doorA_*.gml, obj_doorB_*.gml
- * - gml_Object_obj_doorA_musfade_*.gml, obj_doorB_musfade_*.gml
+ * - gml_Object_obj_doorA_*.gml, obj_doorB_*.gml, obj_doorC_*.gml, obj_doorD_*.gml, obj_doorE_*.gml
+ * - gml_Object_obj_doorA_musfade_*.gml, obj_doorB_musfade_*.gml, obj_doorE_musfade
  * - obj_markerA..F, obj_markerAny
  */
 
@@ -555,6 +555,63 @@ export class obj_doorD_musfade extends obj_doorparent {
   }
 }
 
+// Source: raw_dump/gml/gml_Object_obj_doorE_Create_0.gml, Alarm_2.gml, Other_19.gml
+export class obj_doorE extends obj_doorparent {
+  static objectName = 'obj_doorE';
+
+  create() {
+    this.sprite_index = 'spr_doorE';
+    super.create();
+    this.touched = 0;
+  }
+
+  onAlarm(index) {
+    if (index === 2) {
+      finishDoorTransition(this, 5, 3);
+      return;
+    }
+    super.onAlarm(index);
+  }
+
+  event_user(num) {
+    if (num === 9) {
+      triggerDoorFade(this, { musfade: false });
+      return;
+    }
+    super.event_user(num);
+  }
+}
+
+export class obj_doorE_musfade extends obj_doorparent {
+  static objectName = 'obj_doorE_musfade';
+
+  create() {
+    this.sprite_index = 'spr_doorE';
+    super.create();
+    this.touched = 0;
+  }
+
+  onAlarm(index) {
+    if (index === 3) {
+      snd_free(global.currentsong?.[0]);
+      return;
+    }
+    if (index === 2) {
+      finishDoorTransition(this, 5, 3);
+      return;
+    }
+    super.onAlarm(index);
+  }
+
+  event_user(num) {
+    if (num === 9) {
+      triggerDoorFade(this, { musfade: true });
+      return;
+    }
+    super.event_user(num);
+  }
+}
+
 export function registerDoorObjects(instances) {
   if (!instances || typeof instances.registerObjectClass !== 'function') return;
   const classes = [
@@ -572,10 +629,12 @@ export function registerDoorObjects(instances) {
     obj_doorB,
     obj_doorC,
     obj_doorD,
+    obj_doorE,
     obj_doorA_musfade,
     obj_doorB_musfade,
     obj_doorC_musfade,
     obj_doorD_musfade,
+    obj_doorE_musfade,
   ];
   for (const cls of classes) {
     if (!instances.resolveClass(cls.objectName)) {

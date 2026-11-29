@@ -324,6 +324,7 @@ export const WEB_ROOM_ENTRIES = [
   { room_name: 'rm_white_test', room_index: 900, room_id: 20900 },
   { room_name: 'rm_black_test', room_index: 901, room_id: 20901 },
   { room_name: 'rm_man_tree', room_index: 902, room_id: 20902 },
+  { room_name: 'rm_cliffs', room_index: 903, room_id: 20903 },
 ];
 
 // Full Ch2 scr_get_room_list() table (from gml_GlobalScript_scr_get_room_by_id.gml)
@@ -464,6 +465,7 @@ export function _getCurrentRoomName() {
   if (global.room_name) return global.room_name;
   if (global.currentroom === 1) return 'rm_black_test';
   if (global.currentroom === 2) return 'rm_man_tree';
+  if (global.currentroom === 3) return 'rm_cliffs';
   return 'rm_white_test';
 }
 
@@ -479,10 +481,11 @@ export function scr_get_room_by_id(roomIdArg) {
   let roomId = Number(roomIdArg);
   if (!Number.isFinite(roomId)) return 'rm_white_test';
 
-  // Legacy web numeric aliases (0/1/2) vs GM room IDs
+  // Legacy web numeric aliases (0/1/2/3) vs GM room IDs
   if (roomId === 0) return 'rm_white_test';
   if (roomId === 1) return 'rm_black_test';
   if (roomId === 2) return 'rm_man_tree';
+  if (roomId === 3) return 'rm_cliffs';
 
   if (roomId < 10000) {
     if (_roomById.has(roomId)) return _roomById.get(roomId);
@@ -510,6 +513,7 @@ export function scr_get_id_by_room_index(roomIndexOrName) {
   if (num === 0) return _idByName.get(_getCurrentRoomName()) || 20900;
   if (num === 1) return 20901;
   if (num === 2) return 20902;
+  if (num === 3) return 20903;
   if (_idByGmIndex.has(num)) return _idByGmIndex.get(num);
   return 20900;
 }
@@ -522,7 +526,12 @@ export function scr_get_valid_room(chapter, roomIdOrName, _plot = 0) {
   if (rm && typeof rm.getRoomDef === 'function' && rm.getRoomDef(resolvedName)) {
     return resolvedName;
   }
-  if (resolvedName === 'rm_white_test' || resolvedName === 'rm_black_test' || resolvedName === 'rm_man_tree') {
+  if (
+    resolvedName === 'rm_white_test' ||
+    resolvedName === 'rm_black_test' ||
+    resolvedName === 'rm_man_tree' ||
+    resolvedName === 'rm_cliffs'
+  ) {
     return resolvedName;
   }
 
@@ -548,6 +557,9 @@ export function scr_roomname(arg0) {
   }
   if (arg0 === 'rm_man_tree' || arg0 === 'room_dw_city_man' || arg0 === 902 || arg0 === 20902 || arg0 === 20151) {
     return stringsetloc('Man Behind the Tree', 'scr_roomname_web_man_tree');
+  }
+  if (arg0 === 'rm_cliffs' || arg0 === 'room_dark_wobbles' || arg0 === 903 || arg0 === 20903) {
+    return stringsetloc('Cliffs', 'scr_roomname_web_cliffs');
   }
 
   if (arg0 === 0 || arg0 === '---') {

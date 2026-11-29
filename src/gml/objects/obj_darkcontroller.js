@@ -1420,6 +1420,7 @@ export class obj_darkcontroller extends GMObject {
 
     // Slide-in / slide-out HUD bars
     if (this.charcon === 1) {
+      this._syncPartyRoster();
       this.drawchar = 1;
       this.bpy = 60;
       this.tpy = 80;
@@ -1433,6 +1434,23 @@ export class obj_darkcontroller extends GMObject {
         } else {
           this.tp = this.tpy;
         }
+      } else {
+        if (this.tp > 0) {
+          this.tp = Math.max(0, this.tp - 30);
+        }
+        // When no Ch2 obj_overworld_bulletarea manages charcon, auto-hide after 60 frames out of battlemode
+        if (!this.instance_exists('obj_overworld_bulletarea')) {
+          const mc = this.instance_find('obj_mainchara', 0);
+          if ((!mc || mc.battlemode === 0) && global.interact === 0) {
+            this.chartimer += 1;
+            if (this.chartimer >= 60) {
+              this.charcon = 0;
+              this.chartimer = 0;
+            }
+          } else {
+            this.chartimer = 0;
+          }
+        }
       }
       if (this.bp < (this.bpy - 1)) {
         if ((this.bpy - this.bp) <= 40) {
@@ -1444,6 +1462,7 @@ export class obj_darkcontroller extends GMObject {
         this.bp = this.bpy;
       }
     } else if (this.charcon === 0) {
+      this.chartimer = 0;
       if (this.tp > 0) {
         if (this.tp >= 80) {
           this.tp -= Math.round(this.tp / 2.5);

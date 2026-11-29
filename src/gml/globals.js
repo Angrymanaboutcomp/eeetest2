@@ -443,7 +443,9 @@ export function scr_gamestart(hooks = null, g = global) {
 
   g.msg = new Array(100).fill(_loc(' ', 'scr_gamestart_slash_scr_gamestart_gml_353_0', hooks));
   g.currentsong = ['snd_nosound', 'snd_nosound'];
+  g.currentsong2 = ['snd_nosound', 'snd_nosound'];
   g.batmusic = ['snd_nosound', 'snd_nosound'];
+  g._darkWorldTestPartyInitialized = false;
 
   g.choice = -1;
   g.seriousbattle = 0;
@@ -567,11 +569,19 @@ export function resetGlobals(hooks = null) {
 /**
  * Configures a full Dark World Chapter 2 party (Kris, Susie, Ralsei)
  * and rich test inventory for rm_white_test.
+ * Preserves party HP, inventory, equipment, and stats across room transitions
+ * once initialized (pass `{ force: true }` to re-initialize).
  */
 export function initDarkWorldTestParty(targetGlobal = global, options = {}) {
   const g = targetGlobal || global;
   const hooks = options.hooks || null;
+
+  if (g._darkWorldTestPartyInitialized && !options.force) {
+    return g;
+  }
+
   scr_gamestart(hooks, g);
+  g._darkWorldTestPartyInitialized = true;
 
   g.chapter = 2;
   g.darkzone = 1;

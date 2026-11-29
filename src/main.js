@@ -1,11 +1,20 @@
 /**
  * Main Browser Bootstrap for the Deltarune Chapter 2 Overworld 1:1 Web Port.
- * Loads assets/manifest.json, initializes engine & GML subsystems, registers all
- * overworld/dialogue/Dark World menu objects, exposes `window.ModAPI` &
- * `window.__DELTARUNE__`, enters `rm_white_test`, and starts the 30 FPS GameLoop.
+ * - Immediately loads assets/boot_dog.json and renders the animated Annoying Dog
+ *   loading screen with a smooth 0% -> 100% progress bar on #gameCanvas.
+ * - Preloads sprites, fonts, localization, and initial room music.
+ * - Displays "CLICK TO START" once 100% ready, unlocking Web Audio cleanly on click,
+ *   entering rm_white_test (with rm_black_test & door/music objects registered),
+ *   and starting the 30 FPS GameLoop.
  */
 
-import { loadManifest, Renderer } from './engine/Renderer.js';
+import {
+  loadManifest,
+  loadImage,
+  resolveAssetUrl,
+  drawBootScreen,
+  Renderer,
+} from './engine/Renderer.js';
 import { Input } from './engine/Input.js';
 import { AudioManager } from './engine/Audio.js';
 import { InstanceManager } from './engine/Instance.js';
@@ -30,6 +39,7 @@ import {
   registerDarkMenuObjects,
   initItemDatabases,
 } from './gml/scripts/scr_darkmenu_ui.js';
+import { registerMusicObjects } from './gml/scripts/scr_music.js';
 
 import { obj_mainchara } from './gml/objects/obj_mainchara.js';
 import { obj_caterpillarchara } from './gml/objects/obj_caterpillarchara.js';
@@ -41,8 +51,11 @@ import {
 } from './gml/objects/obj_solidblock.js';
 import { obj_darkcontroller } from './gml/objects/obj_darkcontroller.js';
 import { registerDialogueObjects } from './gml/objects/obj_dialoguer.js';
+import { registerDoorObjects } from './gml/objects/obj_door.js';
+import { registerMusicerObjects } from './gml/objects/obj_musicer.js';
 
 import { registerWhiteTestRoom } from './rooms/rm_white_test.js';
+import { registerBlackTestRoom } from './rooms/rm_black_test.js';
 import { createModAPI } from './mods/ModAPI.js';
 import { ENABLED as EXAMPLE_MOD_ENABLED, initExampleMod } from './mods/example_mod.js';
 
@@ -73,8 +86,18 @@ export function showErrorOverlay(error, phase = 'boot') {
   }
 }
 
+function installScrollKeyGuards() {
+  if (typeof window === 'undefined') return;
+  window.addEventListener('keydown', (e) => {
+    if (isEditableTarget(e.target)) return;
+    if (PREVENT_SCROLL_KEYS.has(e.code)) {
+      e.preventDefault();
+    }
+  });
+}
+
 function installPageInputAndAudioGuards(canvas, audio) {
-  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  if (typeof window === 'undefined') return;
 
   let preloadedAfterUnlock = false;
   const unlockAudio = () => {
@@ -87,7 +110,7 @@ function installPageInputAndAudioGuards(canvas, audio) {
     }).catch(() => {});
   };
 
-  for (const ev of ['pointerdown', 'mousedown', 'click', 'touchstart']) {
+  for (const ev of ['pointerdown', 'mousedown', 'click', 'touchstart', 'keydown']) {
     window.addEventListener(ev, unlockAudio, { passive: true });
   }
 
@@ -99,30 +122,140 @@ function installPageInputAndAudioGuards(canvas, audio) {
       }
     }, { passive: true });
   }
+}
 
-  window.addEventListener('keydown', (e) => {
-    unlockAudio();
-    if (isEditableTarget(e.target)) return;
-    if (PREVENT_SCROLL_KEYS.has(e.code)) {
-      e.preventDefault();
-    }
-  });
-
-  if (canvas && typeof canvas.focus === 'function') {
-    canvas.focus({ preventScroll: true });
+async function loadBootDogAssets(bootDogUrl = './assets/boot_dog.json') {
+  const imageMap = new Map();
+  try {
+    const res = await fetch(bootDogUrl);
+    if (!res.ok) return { meta: null, images: [], imageMap };
+    const meta = await res.json();
+    const frameList = Array.isArray(meta?.frames) ? meta.frames : [];
+    const loaded = await Promise.all(
+      frameList.map(async (frame) => {
+        const rawPath = typeof frame === 'string'
+          ? frame
+          : (frame?.url || frame?.file || frame?.path || frame?.src || '');
+        const resolved = resolveAssetUrl(rawPath, bootDogUrl);
+        if (!resolved) return null;
+        const img = await loadImage(resolved);
+        if (img) {
+          imageMap.set(resolved, img);
+        }
+        return img;
+      }),
+    );
+    return {
+      meta,
+      images: loaded.filter(Boolean),
+      imageMap,
+    };
+  } catch {
+    return { meta: null, images: [], imageMap };
   }
 }
 
-export async function bootstrap() {
+export async function bootstrap(options = {}) {
   const canvas = typeof document !== 'undefined' ? document.getElementById('gameCanvas') : null;
   if (!canvas) {
     throw new Error('Could not find #gameCanvas element in document.');
   }
 
-  const manifestData = await loadManifest('./assets/manifest.json');
-  const manifest = manifestData.manifest;
+  installScrollKeyGuards();
 
-  const renderer = new Renderer(canvas, manifestData);
+  const renderer = new Renderer(canvas);
+  const bootState = {
+    dogMeta: null,
+    dogImages: [],
+    dogScale: 4,
+    frameIndex: 0,
+    targetProgress: 0,
+    displayProgress: 0,
+    statusText: 'LOADING...',
+    ready: false,
+    started: false,
+    timeMs: 0,
+  };
+
+  let bootRafId = null;
+  let bootStartTime = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  let lastFrameTime = bootStartTime;
+
+  const stopBootRenderLoop = () => {
+    if (bootRafId !== null && typeof cancelAnimationFrame === 'function') {
+      cancelAnimationFrame(bootRafId);
+      bootRafId = null;
+    }
+  };
+
+  const renderBootFrame = (now) => {
+    if (bootState.started) return;
+    const dt = Math.max(0, Math.min(100, now - lastFrameTime));
+    lastFrameTime = now;
+    bootState.timeMs = now - bootStartTime;
+
+    // Advance Annoying Dog animation at its exact 30 FPS / playbackSpeed rate
+    const pbSpeed = Number(bootState.dogMeta?.playbackSpeed) || 10;
+    const pbType = bootState.dogMeta?.playbackSpeedType;
+    const fps = (pbType === 1 || pbType === 'FramesPerGameFrame') ? pbSpeed * 30 : pbSpeed;
+    const frameCount = bootState.dogImages.length > 0 ? bootState.dogImages.length : 2;
+    bootState.frameIndex = (bootState.frameIndex + (dt / 1000) * fps) % frameCount;
+
+    // Smoothly fill progress bar toward targetProgress
+    if (bootState.ready) {
+      bootState.displayProgress = 1;
+    } else {
+      bootState.displayProgress += (bootState.targetProgress - bootState.displayProgress) * Math.min(1, dt * 0.018);
+      if (bootState.targetProgress - bootState.displayProgress < 0.002) {
+        bootState.displayProgress = bootState.targetProgress;
+      }
+    }
+
+    renderer.drawBootScreen({
+      progress: bootState.displayProgress,
+      ready: bootState.ready,
+      timeMs: bootState.timeMs,
+      frameIndex: bootState.frameIndex,
+      dogImages: bootState.dogImages,
+      dogMeta: bootState.dogMeta,
+      dogScale: bootState.dogScale,
+      statusText: bootState.statusText,
+    });
+
+    if (!bootState.started && typeof requestAnimationFrame === 'function') {
+      bootRafId = requestAnimationFrame(renderBootFrame);
+    }
+  };
+
+  // Paint frame 0 immediately and begin boot animation loop
+  renderBootFrame(bootStartTime);
+
+  // Immediately fetch boot_dog.json + Annoying Dog frames before full manifest preload
+  const dogResult = await loadBootDogAssets('./assets/boot_dog.json');
+  bootState.dogMeta = dogResult.meta;
+  bootState.dogImages = dogResult.images;
+  if (dogResult.meta?.width) {
+    bootState.dogScale = dogResult.meta.width <= 32 ? 4 : 3;
+  }
+
+  // Load manifest + preload all sprite & font images with progress updates (0% -> 88%)
+  const manifestData = await loadManifest(
+    './assets/manifest.json',
+    ({ ratio, phase }) => {
+      if (phase === 'manifest') {
+        bootState.statusText = 'LOADING MANIFEST...';
+        bootState.targetProgress = Math.max(bootState.targetProgress, 0.02);
+      } else {
+        bootState.statusText = 'LOADING...';
+        bootState.targetProgress = Math.max(bootState.targetProgress, 0.04 + ratio * 0.84);
+      }
+    },
+    { initialImages: dogResult.imageMap, concurrency: 24 },
+  );
+
+  const manifest = manifestData.manifest;
+  renderer.setManifest(manifest, manifestData.images, manifestData.manifestUrl);
+
   const input = new Input(window);
   const audio = new AudioManager(manifest, { manifestUrl: './assets/manifest.json' });
 
@@ -181,19 +314,93 @@ export async function bootstrap() {
   });
   registerDialogueObjects(instances);
   registerDarkMenuObjects(instances);
+  registerMusicObjects(instances);
+  registerDoorObjects(instances);
+  registerMusicerObjects(instances);
 
-  // Load English localization, initialize Ch2 globals & item/equip/spell tables
+  // Load English localization (88% -> 93%)
+  bootState.statusText = 'LOADING TEXT...';
+  bootState.targetProgress = 0.90;
   await loadLang('en', { global, manifest });
+  bootState.targetProgress = 0.93;
+
+  // Initialize Ch2 globals, item/equip/spell databases, and room definitions
   scr_gamestart();
   initItemDatabases();
+  audio.syncVolumeFlags(global);
 
-  // Register rooms
   registerWhiteTestRoom(roomManager);
+  registerBlackTestRoom(roomManager);
+
+  // Prefetch initial room music bytes (no AudioContext created before user click)
+  bootState.statusText = 'LOADING MUSIC...';
+  bootState.targetProgress = 0.96;
+  const musicKeys = Object.keys(manifest?.music || {});
+  const initialTrack = musicKeys.includes('castletown.ogg') ? 'castletown.ogg' : (musicKeys[0] || null);
+  if (initialTrack) {
+    await audio.prefetch(initialTrack);
+  }
+  for (const extraTrack of musicKeys) {
+    if (extraTrack !== initialTrack) {
+      audio.prefetch(extraTrack).catch(() => {});
+    }
+  }
+
+  bootState.targetProgress = 1;
+  bootState.displayProgress = 1;
+  bootState.statusText = 'READY';
+  bootState.ready = true;
 
   // Initialize ModAPI & expose global inspection handles
   const modAPI = createModAPI(engine);
-  window.ModAPI = modAPI;
-  window.__DELTARUNE__ = {
+  if (typeof window !== 'undefined') {
+    window.ModAPI = modAPI;
+  }
+
+  let startTriggered = false;
+  const startGame = () => {
+    if (startTriggered) return;
+    startTriggered = true;
+    bootState.started = true;
+    stopBootRenderLoop();
+
+    if (typeof document !== 'undefined') {
+      document.removeEventListener('pointerdown', onStartGesture, true);
+      document.removeEventListener('click', onStartGesture, true);
+    }
+
+    canvas.classList.add('is-running');
+    if (typeof canvas.focus === 'function') {
+      canvas.focus({ preventScroll: true });
+    }
+
+    // Unlock Web Audio inside user gesture, sync volume flags, and preload SFX
+    audio.unlock().then((unlocked) => {
+      audio.syncVolumeFlags(global);
+      if (unlocked) {
+        audio.preloadAll(6).catch(() => {});
+      }
+    }).catch(() => {});
+
+    installPageInputAndAudioGuards(canvas, audio);
+
+    // Enter starting room (spawns Kris, Susie, Ralsei, obj_darkcontroller, and obj_musicer)
+    roomManager.room_goto('rm_white_test');
+    if (EXAMPLE_MOD_ENABLED) {
+      initExampleMod(modAPI);
+    }
+    gameLoop.start();
+
+    if (typeof window !== 'undefined' && window.__DELTARUNE__) {
+      window.__DELTARUNE__.started = true;
+    }
+  };
+
+  function onStartGesture() {
+    startGame();
+  }
+
+  const runtimeHandle = {
     engine,
     globals: global,
     rooms: roomManager,
@@ -204,19 +411,24 @@ export async function bootstrap() {
     gameLoop,
     manifest,
     ModAPI: modAPI,
+    bootState,
+    ready: true,
+    started: false,
+    startGame,
   };
 
-  // Unlock audio on any page interaction and prevent Enter/Arrows/Space scrolling
-  installPageInputAndAudioGuards(canvas, audio);
-
-  // Enter the starting sandbox room and start the 30 FPS GameLoop
-  roomManager.room_goto('rm_white_test');
-  if (EXAMPLE_MOD_ENABLED) {
-    initExampleMod(modAPI);
+  if (typeof window !== 'undefined') {
+    window.__DELTARUNE__ = runtimeHandle;
   }
-  gameLoop.start();
 
-  return window.__DELTARUNE__;
+  if (options.autoStart) {
+    startGame();
+  } else if (typeof document !== 'undefined') {
+    document.addEventListener('pointerdown', onStartGesture, { capture: true });
+    document.addEventListener('click', onStartGesture, { capture: true });
+  }
+
+  return runtimeHandle;
 }
 
 if (typeof window !== 'undefined' && typeof document !== 'undefined') {

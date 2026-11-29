@@ -270,6 +270,7 @@ export class GameLoop {
       const camera = this.roomManager ? this.roomManager.camera : { x: 0, y: 0, width: 320, height: 240 };
 
       // World Draw pass (320x240 scaled 2x -> 640x480)
+      this.renderer.resetDrawState();
       this.renderer.beginWorld(camera);
       for (let i = 0; i < sorted.length; i++) {
         const inst = sorted[i];
@@ -279,6 +280,7 @@ export class GameLoop {
       }
 
       // Draw GUI pass (native 640x480)
+      this.renderer.resetDrawState();
       this.renderer.beginGUI();
       for (let i = 0; i < sorted.length; i++) {
         const inst = sorted[i];

@@ -1,0 +1,14 @@
+{
+  "name": "spr_dog_walk",
+  "width": 22,
+  "height": 19,
+  "xorigin": 10,
+  "yorigin": 9,
+  "playbackSpeed": 10,
+  "playbackSpeedType": "FramesPerSecond",
+  "frameCount": 2,
+  "frames": [
+    "assets/sprites/spr_dog_walk_0.png",
+    "assets/sprites/spr_dog_walk_1.png"
+  ]
+}

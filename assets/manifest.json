@@ -3,11 +3,12 @@
     "game": "DELTARUNE Chapter 2",
     "gmlFilesCount": 5840,
     "spriteTotalInData": 3382,
-    "spriteExportedCount": 931,
-    "spriteFrameCount": 3000,
+    "spriteExportedCount": 935,
+    "spriteFrameCount": 3011,
     "fontCount": 13,
     "soundTotalInData": 345,
     "soundExportedCount": 345,
+    "musicCount": 2,
     "objectCount": 1328
   },
   "sprites": {
@@ -14027,6 +14028,31 @@
         "assets/sprites/spr_bullet_laser_square_0.png"
       ]
     },
+    "spr_bday_dog_TEMP": {
+      "name": "spr_bday_dog_TEMP",
+      "width": 44,
+      "height": 38,
+      "xorigin": 20,
+      "yorigin": 19,
+      "bbox": {
+        "left": 0,
+        "right": 43,
+        "top": 0,
+        "bottom": 37
+      },
+      "bboxmode": 0,
+      "sepmasks": "AxisAlignedRect",
+      "playbackSpeed": 5,
+      "playbackSpeedType": "FramesPerSecond",
+      "frameCount": 5,
+      "frames": [
+        "assets/sprites/spr_bday_dog_TEMP_0.png",
+        "assets/sprites/spr_bday_dog_TEMP_1.png",
+        "assets/sprites/spr_bday_dog_TEMP_2.png",
+        "assets/sprites/spr_bday_dog_TEMP_3.png",
+        "assets/sprites/spr_bday_dog_TEMP_4.png"
+      ]
+    },
     "button_xbox_down": {
       "name": "button_xbox_down",
       "width": 10,
@@ -15580,6 +15606,28 @@
         "assets/sprites/spr_miniface_capn_1.png"
       ]
     },
+    "spr_dog_walk": {
+      "name": "spr_dog_walk",
+      "width": 22,
+      "height": 19,
+      "xorigin": 10,
+      "yorigin": 9,
+      "bbox": {
+        "left": 0,
+        "right": 21,
+        "top": 0,
+        "bottom": 18
+      },
+      "bboxmode": 0,
+      "sepmasks": "AxisAlignedRect",
+      "playbackSpeed": 10,
+      "playbackSpeedType": "FramesPerSecond",
+      "frameCount": 2,
+      "frames": [
+        "assets/sprites/spr_dog_walk_0.png",
+        "assets/sprites/spr_dog_walk_1.png"
+      ]
+    },
     "spr_ja_dmenu_captions": {
       "name": "spr_ja_dmenu_captions",
       "width": 76,
@@ -16049,6 +16097,28 @@
         "assets/sprites/spr_darkbulb_spotlight_1.png",
         "assets/sprites/spr_darkbulb_spotlight_2.png",
         "assets/sprites/spr_darkbulb_spotlight_3.png"
+      ]
+    },
+    "spr_dogcar": {
+      "name": "spr_dogcar",
+      "width": 40,
+      "height": 42,
+      "xorigin": 0,
+      "yorigin": 0,
+      "bbox": {
+        "left": 0,
+        "right": 39,
+        "top": 20,
+        "bottom": 41
+      },
+      "bboxmode": 2,
+      "sepmasks": "AxisAlignedRect",
+      "playbackSpeed": 1,
+      "playbackSpeedType": "FramesPerGameFrame",
+      "frameCount": 2,
+      "frames": [
+        "assets/sprites/spr_dogcar_0.png",
+        "assets/sprites/spr_dogcar_1.png"
       ]
     },
     "spr_kris_fell": {
@@ -16696,6 +16766,28 @@
       "frameCount": 1,
       "frames": [
         "assets/sprites/button_ps4_options_0.png"
+      ]
+    },
+    "IMAGE_DOG": {
+      "name": "IMAGE_DOG",
+      "width": 27,
+      "height": 12,
+      "xorigin": 13,
+      "yorigin": 6,
+      "bbox": {
+        "left": 0,
+        "right": 26,
+        "top": 0,
+        "bottom": 11
+      },
+      "bboxmode": 0,
+      "sepmasks": "AxisAlignedRect",
+      "playbackSpeed": 1,
+      "playbackSpeedType": "FramesPerGameFrame",
+      "frameCount": 2,
+      "frames": [
+        "assets/sprites/IMAGE_DOG_0.png",
+        "assets/sprites/IMAGE_DOG_1.png"
       ]
     },
     "spr_battlemsg": {
@@ -150983,6 +151075,20 @@
       "pitch": 0,
       "effects": 0,
       "audioLength": 0
+    }
+  },
+  "music": {
+    "basement.ogg": {
+      "name": "basement.ogg",
+      "url": "assets/mus/basement.ogg",
+      "format": "ogg",
+      "sizeBytes": 642627
+    },
+    "castletown.ogg": {
+      "name": "castletown.ogg",
+      "url": "assets/mus/castletown.ogg",
+      "format": "ogg",
+      "sizeBytes": 1537218
     }
   },
   "objects": {

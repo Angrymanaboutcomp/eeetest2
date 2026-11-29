@@ -79,7 +79,7 @@ export function gmColorToCss(gmColor) {
   return `rgb(${r},${g},${b})`;
 }
 
-function resolveAssetUrl(assetPath, manifestUrl = './assets/manifest.json') {
+export function resolveAssetUrl(assetPath, manifestUrl = './assets/manifest.json') {
   if (!assetPath || typeof assetPath !== 'string') return '';
   if (/^(https?:|data:|blob:|\/)/i.test(assetPath)) return assetPath;
   const cleanAsset = assetPath.replace(/^\.\//, '');
@@ -92,7 +92,7 @@ function resolveAssetUrl(assetPath, manifestUrl = './assets/manifest.json') {
   return `./${baseDir}${cleanAsset}`;
 }
 
-function loadImageElement(src) {
+export function loadImage(src) {
   return new Promise((resolve) => {
     if (!src || typeof Image === 'undefined') {
       resolve(null);
@@ -191,9 +191,16 @@ function splitLinesGM(text) {
 /**
  * Loads manifest.json and preloads all sprite frames and font textures into cached HTMLImageElements.
  * @param {string} url
- * @returns {Promise<{ manifest: object, images: Map<string, HTMLImageElement>, sprites: object, fonts: object }>}
+ * @param {(progress: { loaded: number, total: number, phase: string, ratio: number, url?: string }) => void} [onProgress]
+ * @param {{ initialImages?: Map<string, HTMLImageElement>, concurrency?: number }} [options]
+ * @returns {Promise<{ manifest: object, images: Map<string, HTMLImageElement>, sprites: object, fonts: object, manifestUrl: string }>}
  */
-export async function loadManifest(url = './assets/manifest.json') {
+export async function loadManifest(url = './assets/manifest.json', onProgress = null, options = {}) {
+  const report = typeof onProgress === 'function' ? onProgress : null;
+  if (report) {
+    report({ loaded: 0, total: 1, phase: 'manifest', ratio: 0 });
+  }
+
   const res = await fetch(url);
   if (!res.ok) {
     throw new Error(`Failed to load manifest at ${url}: HTTP ${res.status}`);
@@ -229,22 +236,155 @@ export async function loadManifest(url = './assets/manifest.json') {
   }
 
   const images = new Map();
-  const urls = Array.from(urlSet).filter(Boolean);
-  const concurrency = 24;
-  let index = 0;
+  if (options?.initialImages instanceof Map) {
+    for (const [k, v] of options.initialImages.entries()) {
+      if (v) images.set(k, v);
+    }
+  }
 
-  const workers = Array.from({ length: Math.min(concurrency, urls.length) }, async () => {
-    while (index < urls.length) {
+  const urls = Array.from(urlSet).filter(Boolean);
+  const total = urls.length;
+  const concurrency = Math.max(1, Number(options?.concurrency) || 24);
+  let index = 0;
+  let loaded = 0;
+
+  if (total === 0) {
+    if (report) {
+      report({ loaded: 1, total: 1, phase: 'assets', ratio: 1 });
+    }
+    return { manifest, images, sprites, fonts, manifestUrl: url };
+  }
+
+  if (report) {
+    report({ loaded: 0, total, phase: 'assets', ratio: 0 });
+  }
+
+  const workers = Array.from({ length: Math.min(concurrency, total) }, async () => {
+    while (index < total) {
       const targetUrl = urls[index++];
-      const img = await loadImageElement(targetUrl);
-      if (img) {
-        images.set(targetUrl, img);
+      if (!images.has(targetUrl)) {
+        const img = await loadImage(targetUrl);
+        if (img) {
+          images.set(targetUrl, img);
+        }
+      }
+      loaded += 1;
+      if (report) {
+        report({
+          loaded,
+          total,
+          phase: 'assets',
+          ratio: loaded / total,
+          url: targetUrl,
+        });
       }
     }
   });
   await Promise.all(workers);
 
   return { manifest, images, sprites, fonts, manifestUrl: url };
+}
+
+/**
+ * Draws the Deltarune Annoying Dog boot/loading screen onto a 640x480 canvas context or Renderer.
+ */
+export function drawBootScreen(ctxOrRenderer, state = {}) {
+  const ctx = ctxOrRenderer?.ctx || ctxOrRenderer;
+  if (!ctx) return;
+
+  const width = ctxOrRenderer?.width || ctx.canvas?.width || 640;
+  const height = ctxOrRenderer?.height || ctx.canvas?.height || 480;
+  const progress = Math.max(0, Math.min(1, Number(state.progress) || 0));
+  const ready = Boolean(state.ready);
+  const timeMs = Number(state.timeMs) || 0;
+  const frameIndex = Math.floor(Number(state.frameIndex) || 0);
+  const dogImages = Array.isArray(state.dogImages) ? state.dogImages : [];
+  const dogMeta = state.dogMeta || null;
+  const statusText = typeof state.statusText === 'string' ? state.statusText : '';
+
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.imageSmoothingEnabled = false;
+
+  // Solid black Deltarune backdrop
+  ctx.fillStyle = '#000000';
+  ctx.fillRect(0, 0, width, height);
+
+  // Center Annoying Dog sprite (or crisp pixel fallback while dog PNG decodes)
+  const centerX = Math.round(width / 2);
+  const dogCenterY = 192;
+  const validFrames = dogImages.filter(Boolean);
+  if (validFrames.length > 0) {
+    const img = validFrames[((frameIndex % validFrames.length) + validFrames.length) % validFrames.length];
+    const sw = Number(dogMeta?.width) || img.width || 24;
+    const sh = Number(dogMeta?.height) || img.height || 20;
+    const scale = Math.max(1, Number(state.dogScale) || (sw <= 32 ? 4 : 3));
+    const dw = sw * scale;
+    const dh = sh * scale;
+    const dx = Math.round(centerX - dw / 2);
+    const dy = Math.round(dogCenterY - dh / 2);
+    ctx.drawImage(img, 0, 0, sw, sh, dx, dy, dw, dh);
+  } else {
+    // Minimal 1-bit pixel dog silhouette so frame 0 is never a blank screen
+    const p = 4;
+    const ox = centerX - 10 * p;
+    const oy = dogCenterY - 8 * p + (frameIndex % 2 === 0 ? 0 : -p);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(ox + 3 * p, oy + 6 * p, 14 * p, 6 * p);
+    ctx.fillRect(ox + 12 * p, oy + 2 * p, 6 * p, 6 * p);
+    ctx.fillRect(ox + 12 * p, oy + 0 * p, 2 * p, 2 * p);
+    ctx.fillRect(ox + 16 * p, oy + 0 * p, 2 * p, 2 * p);
+    ctx.fillRect(ox + 1 * p, oy + 5 * p, 2 * p, 2 * p);
+    ctx.fillRect(ox + 4 * p, oy + 12 * p, 2 * p, 3 * p);
+    ctx.fillRect(ox + 8 * p, oy + 12 * p, 2 * p, 3 * p);
+    ctx.fillRect(ox + 12 * p, oy + 12 * p, 2 * p, 3 * p);
+    ctx.fillRect(ox + 15 * p, oy + 12 * p, 2 * p, 3 * p);
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(ox + 14 * p, oy + 4 * p, p, p);
+    ctx.fillRect(ox + 17 * p, oy + 4 * p, p, p);
+  }
+
+  // Progress bar directly underneath the Annoying Dog
+  const barW = 300;
+  const barH = 20;
+  const barX = Math.round(centerX - barW / 2);
+  const barY = 286;
+
+  // Classic crisp white 2px border
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(barX, barY, barW, barH);
+  ctx.fillStyle = '#000000';
+  ctx.fillRect(barX + 2, barY + 2, barW - 4, barH - 4);
+
+  const innerMaxW = barW - 8;
+  const innerW = Math.round(innerMaxW * progress);
+  if (innerW > 0) {
+    ctx.fillStyle = ready ? '#FFFFFF' : '#7EE8FF';
+    ctx.fillRect(barX + 4, barY + 4, innerW, barH - 8);
+  }
+
+  // Percentage & status / Click-to-Start prompt
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  const pct = Math.round(progress * 100);
+
+  if (!ready) {
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 16px "Courier New", monospace';
+    const label = statusText ? `${statusText} ${pct}%` : `LOADING... ${pct}%`;
+    ctx.fillText(label, centerX, barY + barH + 18);
+  } else {
+    const pulse = 0.5 + 0.5 * Math.sin(timeMs * 0.0055);
+    ctx.fillStyle = `rgba(255, 255, 110, ${(0.5 + 0.5 * pulse).toFixed(3)})`;
+    ctx.font = 'bold 20px "Courier New", monospace';
+    ctx.fillText('CLICK TO START', centerX, barY + barH + 18);
+
+    ctx.fillStyle = '#888888';
+    ctx.font = '13px "Courier New", monospace';
+    ctx.fillText('100% READY', centerX, barY + barH + 46);
+  }
+
+  ctx.restore();
 }
 
 export class Renderer {
@@ -298,10 +438,14 @@ export class Renderer {
     }
   }
 
-  async loadManifest(url = './assets/manifest.json') {
-    const loaded = await loadManifest(url);
+  async loadManifest(url = './assets/manifest.json', onProgress = null, options = {}) {
+    const loaded = await loadManifest(url, onProgress, options);
     this.setManifest(loaded.manifest, loaded.images, loaded.manifestUrl);
     return loaded;
+  }
+
+  drawBootScreen(state = {}) {
+    drawBootScreen(this, state);
   }
 
   setManifest(manifest, images = null, manifestUrl = './assets/manifest.json') {

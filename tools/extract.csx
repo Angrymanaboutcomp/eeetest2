@@ -557,7 +557,8 @@ if (doSprites)
     string[] exactExtras = new[]
     {
         "spr_alphysface", "spr_morearrow", "spr_savepoint", "spr_pxwhite",
-        "spr_empty", "spr_tplogo", "spr_dog_sleep", "spr_event",
+        "spr_empty", "spr_tplogo", "spr_dog_sleep", "spr_dog_walk",
+        "IMAGE_DOG", "spr_dogcar", "spr_bday_dog_TEMP", "spr_event",
         "spr_npc_originalstarwalker", "spr_treasurebox", "spr_dtrans_lightpillar",
         "spr_bullet_laser_square", "spr_sul", "spr_fieldmuslogo",
         "spr_numbersfontsmall", "spr_numbersfontbig", "spr_numbersfontbig_gold",

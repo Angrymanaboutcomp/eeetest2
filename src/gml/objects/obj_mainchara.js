@@ -720,9 +720,11 @@ export class obj_mainchara extends GMObject {
     this.threebuffer -= 1;
 
     // Door parent collision
-    const doorHit = this.collision_rectangle(this.bbox_left, this.bbox_top, this.bbox_right, this.bbox_bottom, 'obj_doorparent', false, false);
-    if (doorHit && typeof doorHit.event_user === 'function') {
-      doorHit.event_user(9);
+    if (global.interact === 0 || global.interact === 3) {
+      const doorHit = this.collision_rectangle(this.bbox_left, this.bbox_top, this.bbox_right, this.bbox_bottom, 'obj_doorparent', false, false);
+      if (doorHit && typeof doorHit.event_user === 'function') {
+        doorHit.event_user(9);
+      }
     }
   }
 

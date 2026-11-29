@@ -1,9 +1,11 @@
 /**
  * Blank white Dark World test room (`rm_white_test`).
  * - Pure #FFFFFF background, 640x480 Dark World coordinate space (2x party sprites, 640x480 UI).
- * - Invisible `obj_solidblock` walls right at the 4 screen edges.
+ * - Invisible `obj_solidblock` walls on top, bottom, and left edges; right edge is open with
+ *   an `obj_doorA_musfade` trigger leading to `rm_black_test`.
+ * - Plays `castletown.ogg` via `obj_musicer`.
  * - Spawns Kris (`obj_mainchara`), Susie & Ralsei (`obj_caterpillarchara` via `scr_makecaterpillar`),
- *   and `obj_darkcontroller` with a full Dark World test party & Ch2 inventory.
+ *   and `obj_darkcontroller` with a persistent Dark World test party & Ch2 inventory.
  * - Pressing Z (`button1_p`) while facing Susie or Ralsei triggers Ch2 test dialogues via `obj_dialoguer`.
  */
 
@@ -29,15 +31,18 @@ import {
 import {
   scr_makecaterpillar,
   scr_caterpillar_interpolate,
+  scr_caterpillar_stackandinterpolate,
   scr_caterpillar_facing,
 } from '../gml/scripts/scr_caterpillar.js';
+import { registerMusicObjects } from '../gml/scripts/scr_music.js';
 import { obj_dialoguer, registerDialogueObjects } from '../gml/objects/obj_dialoguer.js';
+import { registerDoorObjects } from '../gml/objects/obj_door.js';
+import { registerMusicerObjects } from '../gml/objects/obj_musicer.js';
 
 function _waitForDialogueCleanup(charInst, dlg) {
   if (!charInst) return;
   charInst.myinteract = 3;
   charInst._activeDialogue = dlg;
-  // Poll via lightweight hook or rely on obj_dialoguer.free = 1 + onebuffer guard
   if (dlg && typeof dlg === 'object') {
     const origDestroy = dlg.destroy ? dlg.destroy.bind(dlg) : null;
     dlg.destroy = () => {
@@ -131,7 +136,7 @@ export const rm_white_test = {
     height: 480,
     clampToRoom: true,
   },
-  // Invisible solid boundary walls right at the 4 screen edges
+  // Invisible solid walls on top, bottom, left; right edge is open into rm_black_test
   instances: [
     // Top edge wall (y = 0..50, keeps Kris sprite y >= 0 fully visible)
     { object: 'obj_solidblock', x: 0, y: 0, props: { image_xscale: 32, image_yscale: 2.5 } },
@@ -139,8 +144,21 @@ export const rm_white_test = {
     { object: 'obj_solidblock', x: 0, y: 480, props: { image_xscale: 32, image_yscale: 1 } },
     // Left edge wall (x = -20..0)
     { object: 'obj_solidblock', x: -20, y: 0, props: { image_xscale: 1, image_yscale: 24 } },
-    // Right edge wall (x = 640..660)
-    { object: 'obj_solidblock', x: 640, y: 0, props: { image_xscale: 1, image_yscale: 24 } },
+    // Right doorway leading to rm_black_test (entrance = 1, facing right)
+    {
+      object: 'obj_doorA_musfade',
+      x: 624,
+      y: 0,
+      props: {
+        image_xscale: 1,
+        image_yscale: 24,
+        doorRoom: 'rm_black_test',
+        doorEntrance: 1,
+        doorFacing: 1,
+      },
+    },
+    // Return marker when arriving from rm_black_test (entrance = 2)
+    { object: 'obj_markerB', x: 560, y: 220 },
   ],
 
   onEnter(roomManager) {
@@ -159,34 +177,62 @@ export const rm_white_test = {
     }
     if (roomManager?.instances) {
       registerDialogueObjects(roomManager.instances);
+      registerMusicObjects(roomManager.instances);
+      registerDoorObjects(roomManager.instances);
+      registerMusicerObjects(roomManager.instances);
     }
     scr_84_init_localization(global.lang || 'en');
 
-    // Initialize Ch2 Dark World party & rich test inventory BEFORE spawning Kris/party/controller
+    // Initialize Ch2 Dark World party & inventory on first boot only (persists across doors)
     initDarkWorldTestParty(global);
     global.currentroom = 0;
     global.room_name = 'rm_white_test';
 
-    // Spawn Kris near center-right so Kris, Susie, and Ralsei are framed side-by-side
+    // Spawn room music controller (plays castletown.ogg)
+    if (!i_ex(instance_find('obj_musicer', 0))) {
+      instance_create(0, 0, 'obj_musicer', {
+        songName: 'castletown.ogg',
+        volume: 1,
+        pitch: 1,
+      });
+    }
+
+    // Spawn Kris (obj_mainchara.create() handles global.entrance === 2 -> obj_markerB)
     const kris = instance_create(340, 210, 'obj_mainchara');
+    const returningFromBlack = kris && kris.cameFromEntrance === 2;
 
-    // Spawn Susie (slot 0, char 2) and Ralsei (slot 1, char 3) via scr_makecaterpillar
-    const susie = scr_makecaterpillar(276, 194, 2, 0);
-    if (susie) {
-      susie.interactable = true;
-      susie.onInteract = () => triggerSusieTestDialogue(susie);
-      scr_caterpillar_interpolate(susie);
+    if (returningFromBlack) {
+      const susie = scr_makecaterpillar(kris.x - 6, kris.y - 16, 2, 0);
+      if (susie) {
+        susie.interactable = true;
+        susie.onInteract = () => triggerSusieTestDialogue(susie);
+      }
+
+      const ralsei = scr_makecaterpillar(kris.x - 2, kris.y - 12, 3, 1);
+      if (ralsei) {
+        ralsei.interactable = true;
+        ralsei.onInteract = () => triggerRalseiTestDialogue(ralsei);
+      }
+
+      scr_caterpillar_stackandinterpolate();
+      scr_caterpillar_facing(global.facing);
+    } else {
+      const susie = scr_makecaterpillar(276, 194, 2, 0);
+      if (susie) {
+        susie.interactable = true;
+        susie.onInteract = () => triggerSusieTestDialogue(susie);
+        scr_caterpillar_interpolate(susie);
+      }
+
+      const ralsei = scr_makecaterpillar(218, 198, 3, 1);
+      if (ralsei) {
+        ralsei.interactable = true;
+        ralsei.onInteract = () => triggerRalseiTestDialogue(ralsei);
+        scr_caterpillar_interpolate(ralsei);
+      }
+
+      scr_caterpillar_facing(0);
     }
-
-    const ralsei = scr_makecaterpillar(218, 198, 3, 1);
-    if (ralsei) {
-      ralsei.interactable = true;
-      ralsei.onInteract = () => triggerRalseiTestDialogue(ralsei);
-      scr_caterpillar_interpolate(ralsei);
-    }
-
-    // Face all party members forward (down) initially
-    scr_caterpillar_facing(0);
 
     // Ensure darkcontroller spawns cleanly (without duplicating caterpillars)
     if (!i_ex(instance_find('obj_darkcontroller', 0))) {

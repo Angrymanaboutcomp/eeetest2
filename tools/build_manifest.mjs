@@ -15,8 +15,10 @@ const ASSETS_DIR = path.join(PROJECT_ROOT, 'assets');
 const SPRITES_DIR = path.join(ASSETS_DIR, 'sprites');
 const FONTS_DIR = path.join(ASSETS_DIR, 'fonts');
 const AUDIO_DIR = path.join(ASSETS_DIR, 'audio');
+const MUS_DIR = path.join(ASSETS_DIR, 'mus');
 const LANG_DIR = path.join(ASSETS_DIR, 'lang');
 const MANIFEST_PATH = path.join(ASSETS_DIR, 'manifest.json');
+const BOOT_DOG_PATH = path.join(ASSETS_DIR, 'boot_dog.json');
 
 function readJson(filePath) {
   if (!fs.existsSync(filePath)) {
@@ -207,6 +209,73 @@ function buildSounds(soundsMeta) {
   return { sounds, verifiedCount };
 }
 
+function isValidOggHeader(filePath) {
+  const fd = fs.openSync(filePath, 'r');
+  try {
+    const header = Buffer.alloc(4);
+    const bytesRead = fs.readSync(fd, header, 0, 4, 0);
+    return bytesRead === 4 && header.toString('ascii') === 'OggS';
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
+function buildMusic() {
+  const music = {};
+  let musicCount = 0;
+
+  if (fs.existsSync(MUS_DIR)) {
+    const files = fs.readdirSync(MUS_DIR).sort();
+    for (const fileName of files) {
+      const absPath = path.join(MUS_DIR, fileName);
+      if (!isNonEmptyFile(absPath)) continue;
+      const ext = path.extname(fileName).toLowerCase();
+      if (ext !== '.ogg' && ext !== '.mp3' && ext !== '.wav') continue;
+      if (ext === '.ogg' && !isValidOggHeader(absPath)) {
+        console.warn(`[build_manifest] Warning: invalid OGG header for music ${absPath}`);
+        continue;
+      }
+      const st = fs.statSync(absPath);
+      music[fileName] = {
+        name: fileName,
+        url: `assets/mus/${fileName}`,
+        format: ext.slice(1),
+        sizeBytes: st.size,
+      };
+      musicCount++;
+    }
+  }
+
+  return { music, musicCount };
+}
+
+function writeBootDog(sprites) {
+  const dog = sprites.spr_dog_walk;
+  if (!dog || !Array.isArray(dog.frames) || dog.frames.length === 0) {
+    throw new Error('Missing required boot dog sprite "spr_dog_walk" in extracted sprites.');
+  }
+  for (const rel of dog.frames) {
+    const absPath = path.join(PROJECT_ROOT, rel);
+    const dims = readPngDimensions(absPath);
+    if (!dims) {
+      throw new Error(`Invalid PNG header for boot dog frame: ${absPath}`);
+    }
+  }
+  const bootDog = {
+    name: dog.name,
+    width: dog.width,
+    height: dog.height,
+    xorigin: dog.xorigin,
+    yorigin: dog.yorigin,
+    playbackSpeed: dog.playbackSpeed,
+    playbackSpeedType: dog.playbackSpeedType,
+    frameCount: dog.frameCount,
+    frames: dog.frames,
+  };
+  fs.writeFileSync(BOOT_DOG_PATH, JSON.stringify(bootDog, null, 2), 'utf8');
+  return bootDog;
+}
+
 function buildObjects(objectsMeta) {
   const objects = {};
   let count = 0;
@@ -276,8 +345,10 @@ function main() {
   const { sprites, exportedCount: spriteCount, totalFramesVerified, partialSprites } = buildSprites(spritesMeta);
   const { fonts, verifiedCount: fontCount, totalGlyphs } = buildFonts(fontsMeta);
   const { sounds, verifiedCount: soundCount } = buildSounds(soundsMeta);
+  const { music, musicCount } = buildMusic();
   const { objects, count: objectCount } = buildObjects(objectsMeta);
   const { lang, localeCount, totalStrings } = buildLang();
+  const bootDog = writeBootDog(sprites);
 
   const manifest = {
     meta: {
@@ -289,11 +360,13 @@ function main() {
       fontCount,
       soundTotalInData: soundsMeta.length,
       soundExportedCount: soundCount,
+      musicCount,
       objectCount,
     },
     sprites,
     fonts,
     sounds,
+    music,
     objects,
     lang,
   };
@@ -301,10 +374,12 @@ function main() {
   fs.writeFileSync(MANIFEST_PATH, JSON.stringify(manifest, null, 2), 'utf8');
 
   console.log(`[build_manifest] Wrote ${MANIFEST_PATH}`);
+  console.log(`[build_manifest] Wrote ${BOOT_DOG_PATH} (${bootDog.name}, ${bootDog.width}x${bootDog.height}, ${bootDog.frameCount} frames)`);
   console.log(`[build_manifest] GML files: ${gmlFilesCount}`);
   console.log(`[build_manifest] Sprites: ${spriteCount} verified (${totalFramesVerified} frames, ${partialSprites} partial)`);
   console.log(`[build_manifest] Fonts: ${fontCount} verified (${totalGlyphs} glyphs)`);
   console.log(`[build_manifest] Sounds: ${soundCount} verified`);
+  console.log(`[build_manifest] Music: ${musicCount} verified (${Object.keys(music).join(', ')})`);
   console.log(`[build_manifest] Objects: ${objectCount}`);
   console.log(`[build_manifest] Lang: ${localeCount} locales (${totalStrings} total entries: ${Object.entries(lang.locales).map(([k, v]) => `${k}=${v.stringCount}`).join(', ')})`);
 }

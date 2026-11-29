@@ -472,9 +472,7 @@ export class obj_menuwriter extends GMObject {
     this.image_blend = c_white;
     if (this.who === undefined) this.who = -1;
     this.active = 0;
-    this.withInstances('obj_menuwriter', (mw) => {
-      mw.alarm[0] = 1;
-    });
+    this.alarm[0] = 1;
     this.image_alpha = 6;
     if (this.msg === undefined) this.msg = ' ';
   }

@@ -21,7 +21,7 @@ import {
   c_yellow,
   merge_color,
 } from '../../engine/Renderer.js';
-import { global, getRuntimeRefs } from '../globals.js';
+import { global, getRuntimeRefs, scr_gamestart } from '../globals.js';
 import {
   scr_controls,
   scr_controls_default,
@@ -62,6 +62,7 @@ import {
   i_ex,
   snd_play,
   snd_free_all,
+  room_goto,
   room_restart,
   scr_84_get_sprite,
   scr_talkroom,
@@ -109,6 +110,7 @@ import {
 import {
   registerDialogueObjects,
 } from './obj_dialoguer.js';
+import { registerDoorObjects } from './obj_door.js';
 import {
   scr_charbox,
   scr_darkbox,
@@ -120,6 +122,51 @@ import {
   obj_menuwriter,
   obj_lancergotchi,
 } from '../scripts/scr_darkmenu_ui.js';
+
+// Source: raw_dump/gml/gml_GlobalScript_game_restart_true.gml
+function game_restart_true(dc) {
+  snd_free_all();
+  const refs = getRuntimeRefs();
+  const mgr = dc?._manager || refs.instances;
+  const rm = refs.roomManager;
+
+  if (dc) {
+    dc.charcon = 0;
+    dc.drawchar = 0;
+  }
+
+  const toDestroy = [
+    'obj_darkcontroller',
+    'obj_mainchara',
+    'obj_caterpillarchara',
+    'obj_time',
+    'obj_astream',
+    'obj_musicer',
+    'obj_fadeout',
+    'obj_persistentfadein',
+  ];
+  if (mgr) {
+    for (const name of toDestroy) {
+      mgr.withInstances(name, (inst) => inst.instance_destroy());
+    }
+  }
+
+  scr_gamestart();
+  initItemDatabases(global, dc);
+  if (refs.audio && typeof refs.audio.syncVolumeFlags === 'function') {
+    refs.audio.syncVolumeFlags(global);
+  }
+
+  if (mgr && !mgr.instance_exists('obj_time')) {
+    mgr.instance_create(0, 0, 'obj_time');
+  }
+
+  if (rm && typeof rm.room_goto === 'function') {
+    rm.room_goto('PLACE_MENU');
+  } else {
+    room_goto('PLACE_MENU');
+  }
+}
 
 function scr_sideb_get_phase() {
   let phase = 0;
@@ -707,20 +754,25 @@ export class obj_darkcontroller extends GMObject {
           }
         }
 
+        // Source: raw_dump/gml/gml_Object_obj_darkcontroller_Step_0.gml (lines 450-469)
         if (global.submenu === 34) {
           global.submenucoord[34] += 1;
           if (global.submenucoord[34] === 1) {
             global.chapter_return = 2;
             snd_free_all();
+            registerDoorObjects(this._manager);
+            const lastfade = this.instance_create(camerax(), cameray(), 'obj_fadeout');
+            if (lastfade) {
+              lastfade.fadespeed = 0.05;
+              lastfade.x = camerax() - 20;
+              lastfade.y = cameray() - 20;
+              lastfade.image_xscale *= 3;
+              lastfade.image_yscale *= 2;
+              lastfade.depth = -900000;
+            }
           }
-          if (global.submenucoord[34] >= 15) {
-            global.menuno = -1;
-            global.submenu = 0;
-            global.submenucoord[34] = 0;
-            this.charcon = 0;
-            this.drawchar = 0;
-            global.interact = 0;
-            room_restart();
+          if (global.submenucoord[34] >= 50) {
+            game_restart_true(this);
           }
         }
 

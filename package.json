@@ -1,0 +1,12 @@
+{
+  "name": "deltarune-web-port",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Deltarune Chapter 2 Overworld 1:1 Web Port (GameMaker Studio 2 compatible ES Module runtime)",
+  "scripts": {
+    "dev": "node -e \"const http=require('http'),fs=require('fs'),path=require('path'),m={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.mjs':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.png':'image/png','.ogg':'audio/ogg','.wav':'audio/wav','.mp3':'audio/mpeg','.svg':'image/svg+xml','.txt':'text/plain; charset=utf-8'},root=path.resolve('.'),port=Number(process.env.PORT)||3000;http.createServer((req,res)=>{const raw=decodeURIComponent((req.url||'/').split('?')[0]);const rel=(raw==='/'?'index.html':raw.replace(/^\\/+/, ''));const file=path.resolve(root,rel);if(file!==root&&!file.startsWith(root+path.sep)){res.writeHead(403);return res.end('Forbidden');}fs.readFile(file,(err,data)=>{if(err){res.writeHead(404);return res.end('Not Found');}res.writeHead(200,{'Content-Type':m[path.extname(file).toLowerCase()]||'application/octet-stream','Cache-Control':'no-store'});res.end(data);});}).listen(port,()=>console.log('Deltarune Web Port listening on http://localhost:'+port));\"",
+    "start": "npm run dev",
+    "manifest": "node tools/build_manifest.mjs"
+  }
+}

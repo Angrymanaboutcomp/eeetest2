@@ -299,6 +299,38 @@ export class obj_doorparent extends GMObject {
   }
 }
 
+function triggerDoorFade(doorInst, { musfade = false } = {}) {
+  if (doorInst.touched !== 0) return;
+  if (global.interact !== 0 && global.interact !== 3) return;
+
+  registerDoorObjects(doorInst._manager);
+  if (!musfade) {
+    withInstances('obj_overworldbulletparent', (b) => {
+      b.active = 0;
+    });
+  }
+  global.interact = 3;
+  doorInst.instance_create(0, 0, obj_fadeout);
+  if (musfade) {
+    if (snd_is_playing(global.currentsong?.[1])) {
+      mus_volume(global.currentsong[1], 0, 14);
+    }
+    doorInst.alarm[3] = 14;
+    doorInst.alarm[2] = 15;
+  } else {
+    doorInst.alarm[2] = 8;
+  }
+  doorInst.event_user(8);
+  doorInst.touched = 1;
+}
+
+function finishDoorTransition(doorInst, entranceNum, roomOffset) {
+  global.entrance = entranceNum;
+  doorInst.instance_create(0, 0, obj_persistentfadein);
+  doorInst.event_user(7);
+  doorInst._goToTargetRoom(roomOffset);
+}
+
 export class obj_doorA extends obj_doorparent {
   static objectName = 'obj_doorA';
 
@@ -310,10 +342,7 @@ export class obj_doorA extends obj_doorparent {
 
   onAlarm(index) {
     if (index === 2) {
-      global.entrance = 1;
-      this.event_user(7);
-      this.instance_create(0, 0, obj_persistentfadein);
-      this._goToTargetRoom(1);
+      finishDoorTransition(this, 1, 1);
       return;
     }
     super.onAlarm(index);
@@ -321,18 +350,7 @@ export class obj_doorA extends obj_doorparent {
 
   event_user(num) {
     if (num === 9) {
-      if (this.touched !== 0) return;
-      if (global.interact !== 0 && global.interact !== 3) return;
-
-      registerDoorObjects(this._manager);
-      withInstances('obj_overworldbulletparent', (b) => {
-        b.active = 0;
-      });
-      global.interact = 3;
-      this.instance_create(0, 0, obj_fadeout);
-      this.alarm[2] = 8;
-      this.event_user(8);
-      this.touched = 1;
+      triggerDoorFade(this, { musfade: false });
       return;
     }
     super.event_user(num);
@@ -350,10 +368,7 @@ export class obj_doorB extends obj_doorparent {
 
   onAlarm(index) {
     if (index === 2) {
-      global.entrance = 2;
-      this.event_user(7);
-      this.instance_create(0, 0, obj_persistentfadein);
-      this._goToTargetRoom(-1);
+      finishDoorTransition(this, 2, -1);
       return;
     }
     super.onAlarm(index);
@@ -361,15 +376,59 @@ export class obj_doorB extends obj_doorparent {
 
   event_user(num) {
     if (num === 9) {
-      if (this.touched !== 0) return;
-      if (global.interact !== 0 && global.interact !== 3) return;
+      triggerDoorFade(this, { musfade: false });
+      return;
+    }
+    super.event_user(num);
+  }
+}
 
-      registerDoorObjects(this._manager);
-      global.interact = 3;
-      this.instance_create(0, 0, obj_fadeout);
-      this.alarm[2] = 8;
-      this.event_user(8);
-      this.touched = 1;
+export class obj_doorC extends obj_doorparent {
+  static objectName = 'obj_doorC';
+
+  create() {
+    this.sprite_index = 'spr_doorA';
+    super.create();
+    this.touched = 0;
+  }
+
+  onAlarm(index) {
+    if (index === 2) {
+      finishDoorTransition(this, 3, 2);
+      return;
+    }
+    super.onAlarm(index);
+  }
+
+  event_user(num) {
+    if (num === 9) {
+      triggerDoorFade(this, { musfade: false });
+      return;
+    }
+    super.event_user(num);
+  }
+}
+
+export class obj_doorD extends obj_doorparent {
+  static objectName = 'obj_doorD';
+
+  create() {
+    this.sprite_index = 'spr_doorB';
+    super.create();
+    this.touched = 0;
+  }
+
+  onAlarm(index) {
+    if (index === 2) {
+      finishDoorTransition(this, 4, -2);
+      return;
+    }
+    super.onAlarm(index);
+  }
+
+  event_user(num) {
+    if (num === 9) {
+      triggerDoorFade(this, { musfade: false });
       return;
     }
     super.event_user(num);
@@ -391,10 +450,7 @@ export class obj_doorA_musfade extends obj_doorparent {
       return;
     }
     if (index === 2) {
-      global.entrance = 1;
-      this.instance_create(0, 0, obj_persistentfadein);
-      this.event_user(7);
-      this._goToTargetRoom(1);
+      finishDoorTransition(this, 1, 1);
       return;
     }
     super.onAlarm(index);
@@ -402,19 +458,7 @@ export class obj_doorA_musfade extends obj_doorparent {
 
   event_user(num) {
     if (num === 9) {
-      if (this.touched !== 0) return;
-      if (global.interact !== 0 && global.interact !== 3) return;
-
-      registerDoorObjects(this._manager);
-      global.interact = 3;
-      this.instance_create(0, 0, obj_fadeout);
-      if (snd_is_playing(global.currentsong?.[1])) {
-        mus_volume(global.currentsong[1], 0, 14);
-      }
-      this.alarm[3] = 14;
-      this.alarm[2] = 15;
-      this.event_user(8);
-      this.touched = 1;
+      triggerDoorFade(this, { musfade: true });
       return;
     }
     super.event_user(num);
@@ -436,10 +480,7 @@ export class obj_doorB_musfade extends obj_doorparent {
       return;
     }
     if (index === 2) {
-      global.entrance = 2;
-      this.instance_create(0, 0, obj_persistentfadein);
-      this.event_user(7);
-      this._goToTargetRoom(-1);
+      finishDoorTransition(this, 2, -1);
       return;
     }
     super.onAlarm(index);
@@ -447,19 +488,67 @@ export class obj_doorB_musfade extends obj_doorparent {
 
   event_user(num) {
     if (num === 9) {
-      if (this.touched !== 0) return;
-      if (global.interact !== 0 && global.interact !== 3) return;
+      triggerDoorFade(this, { musfade: true });
+      return;
+    }
+    super.event_user(num);
+  }
+}
 
-      registerDoorObjects(this._manager);
-      global.interact = 3;
-      this.instance_create(0, 0, obj_fadeout);
-      if (snd_is_playing(global.currentsong?.[1])) {
-        mus_volume(global.currentsong[1], 0, 14);
-      }
-      this.alarm[3] = 14;
-      this.alarm[2] = 15;
-      this.event_user(8);
-      this.touched = 1;
+export class obj_doorC_musfade extends obj_doorparent {
+  static objectName = 'obj_doorC_musfade';
+
+  create() {
+    this.sprite_index = 'spr_doorA';
+    super.create();
+    this.touched = 0;
+  }
+
+  onAlarm(index) {
+    if (index === 3) {
+      snd_free(global.currentsong?.[0]);
+      return;
+    }
+    if (index === 2) {
+      finishDoorTransition(this, 3, 2);
+      return;
+    }
+    super.onAlarm(index);
+  }
+
+  event_user(num) {
+    if (num === 9) {
+      triggerDoorFade(this, { musfade: true });
+      return;
+    }
+    super.event_user(num);
+  }
+}
+
+export class obj_doorD_musfade extends obj_doorparent {
+  static objectName = 'obj_doorD_musfade';
+
+  create() {
+    this.sprite_index = 'spr_doorB';
+    super.create();
+    this.touched = 0;
+  }
+
+  onAlarm(index) {
+    if (index === 3) {
+      snd_free(global.currentsong?.[0]);
+      return;
+    }
+    if (index === 2) {
+      finishDoorTransition(this, 4, -2);
+      return;
+    }
+    super.onAlarm(index);
+  }
+
+  event_user(num) {
+    if (num === 9) {
+      triggerDoorFade(this, { musfade: true });
       return;
     }
     super.event_user(num);
@@ -481,8 +570,12 @@ export function registerDoorObjects(instances) {
     obj_doorparent,
     obj_doorA,
     obj_doorB,
+    obj_doorC,
+    obj_doorD,
     obj_doorA_musfade,
     obj_doorB_musfade,
+    obj_doorC_musfade,
+    obj_doorD_musfade,
   ];
   for (const cls of classes) {
     if (!instances.resolveClass(cls.objectName)) {

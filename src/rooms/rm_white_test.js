@@ -136,10 +136,27 @@ export const rm_white_test = {
     height: 480,
     clampToRoom: true,
   },
-  // Invisible solid walls on top, bottom, left; right edge is open into rm_black_test
+  // Invisible solid walls on bottom/left and split top wall with north doorway to rm_man_tree;
+  // right edge is open into rm_black_test.
   instances: [
-    // Top edge wall (y = 0..50, keeps Kris sprite y >= 0 fully visible)
-    { object: 'obj_solidblock', x: 0, y: 0, props: { image_xscale: 32, image_yscale: 2.5 } },
+    // Split top edge walls (y = 0..50) leaving centered north doorway (x = 280..360)
+    { object: 'obj_solidblock', x: 0, y: 0, props: { image_xscale: 14, image_yscale: 2.5 } },
+    { object: 'obj_solidblock', x: 360, y: 0, props: { image_xscale: 14, image_yscale: 2.5 } },
+    // North doorway leading to rm_man_tree (entrance = 3, facing up)
+    {
+      object: 'obj_doorC_musfade',
+      x: 280,
+      y: 0,
+      props: {
+        image_xscale: 4,
+        image_yscale: 2.5,
+        doorRoom: 'rm_man_tree',
+        doorEntrance: 3,
+        doorFacing: 2,
+      },
+    },
+    // Return marker when arriving from rm_man_tree (entrance = 4)
+    { object: 'obj_markerC', x: 300, y: 14 },
     // Bottom edge wall (y = 480..500)
     { object: 'obj_solidblock', x: 0, y: 480, props: { image_xscale: 32, image_yscale: 1 } },
     // Left edge wall (x = -20..0)
@@ -185,6 +202,15 @@ export const rm_white_test = {
 
     // Initialize Ch2 Dark World party & inventory on first boot only (persists across doors)
     initDarkWorldTestParty(global);
+
+    // Restore full party if returning from solo Man Behind the Tree room
+    if (Array.isArray(global._savedParty) && global._savedParty.length >= 3) {
+      global.char = [...global._savedParty];
+      global._savedParty = null;
+    } else if (global.char?.[1] === 0 && global.char?.[2] === 0) {
+      global.char = [1, 2, 3];
+    }
+
     global.currentroom = 0;
     global.room_name = 'rm_white_test';
 
@@ -197,11 +223,11 @@ export const rm_white_test = {
       });
     }
 
-    // Spawn Kris (obj_mainchara.create() handles global.entrance === 2 -> obj_markerB)
+    // Spawn Kris (obj_mainchara.create() handles entrance 2 -> obj_markerB, entrance 4 -> obj_markerC)
     const kris = instance_create(340, 210, 'obj_mainchara');
-    const returningFromBlack = kris && kris.cameFromEntrance === 2;
+    const returningViaDoor = kris && (kris.cameFromEntrance === 2 || kris.cameFromEntrance === 4);
 
-    if (returningFromBlack) {
+    if (returningViaDoor) {
       const susie = scr_makecaterpillar(kris.x - 6, kris.y - 16, 2, 0);
       if (susie) {
         susie.interactable = true;

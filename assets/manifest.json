@@ -3,12 +3,12 @@
     "game": "DELTARUNE Chapter 2",
     "gmlFilesCount": 5840,
     "spriteTotalInData": 3382,
-    "spriteExportedCount": 935,
-    "spriteFrameCount": 3011,
+    "spriteExportedCount": 939,
+    "spriteFrameCount": 3021,
     "fontCount": 13,
     "soundTotalInData": 345,
     "soundExportedCount": 345,
-    "musicCount": 2,
+    "musicCount": 3,
     "objectCount": 1328
   },
   "sprites": {
@@ -7706,6 +7706,27 @@
         "assets/sprites/spr_darkdoor_middleanchored_2.png"
       ]
     },
+    "spr_egg": {
+      "name": "spr_egg",
+      "width": 6,
+      "height": 7,
+      "xorigin": 0,
+      "yorigin": 0,
+      "bbox": {
+        "left": 0,
+        "right": 5,
+        "top": 0,
+        "bottom": 6
+      },
+      "bboxmode": 0,
+      "sepmasks": "AxisAlignedRect",
+      "playbackSpeed": 1,
+      "playbackSpeedType": "FramesPerGameFrame",
+      "frameCount": 1,
+      "frames": [
+        "assets/sprites/spr_egg_0.png"
+      ]
+    },
     "spr_susie_dark_relax": {
       "name": "spr_susie_dark_relax",
       "width": 58,
@@ -15080,6 +15101,75 @@
         "assets/sprites/spr_castle_torch_white_3.png",
         "assets/sprites/spr_castle_torch_white_4.png",
         "assets/sprites/spr_castle_torch_white_5.png"
+      ]
+    },
+    "spr_blocktree_block": {
+      "name": "spr_blocktree_block",
+      "width": 16,
+      "height": 10,
+      "xorigin": 0,
+      "yorigin": 0,
+      "bbox": {
+        "left": 0,
+        "right": 15,
+        "top": 0,
+        "bottom": 9
+      },
+      "bboxmode": 0,
+      "sepmasks": "AxisAlignedRect",
+      "playbackSpeed": 1,
+      "playbackSpeedType": "FramesPerGameFrame",
+      "frameCount": 1,
+      "frames": [
+        "assets/sprites/spr_blocktree_block_0.png"
+      ]
+    },
+    "spr_blocktree_parts": {
+      "name": "spr_blocktree_parts",
+      "width": 105,
+      "height": 91,
+      "xorigin": 0,
+      "yorigin": 0,
+      "bbox": {
+        "left": 0,
+        "right": 104,
+        "top": 0,
+        "bottom": 90
+      },
+      "bboxmode": 0,
+      "sepmasks": "AxisAlignedRect",
+      "playbackSpeed": 1,
+      "playbackSpeedType": "FramesPerGameFrame",
+      "frameCount": 4,
+      "frames": [
+        "assets/sprites/spr_blocktree_parts_0.png",
+        "assets/sprites/spr_blocktree_parts_1.png",
+        "assets/sprites/spr_blocktree_parts_2.png",
+        "assets/sprites/spr_blocktree_parts_3.png"
+      ]
+    },
+    "spr_blocktree_switch": {
+      "name": "spr_blocktree_switch",
+      "width": 105,
+      "height": 91,
+      "xorigin": 0,
+      "yorigin": 0,
+      "bbox": {
+        "left": 0,
+        "right": 104,
+        "top": 0,
+        "bottom": 90
+      },
+      "bboxmode": 0,
+      "sepmasks": "AxisAlignedRect",
+      "playbackSpeed": 1,
+      "playbackSpeedType": "FramesPerGameFrame",
+      "frameCount": 4,
+      "frames": [
+        "assets/sprites/spr_blocktree_switch_0.png",
+        "assets/sprites/spr_blocktree_switch_1.png",
+        "assets/sprites/spr_blocktree_switch_2.png",
+        "assets/sprites/spr_blocktree_switch_3.png"
       ]
     },
     "spr_thrashfoot_b": {
@@ -151089,6 +151179,12 @@
       "url": "assets/mus/castletown.ogg",
       "format": "ogg",
       "sizeBytes": 1537218
+    },
+    "man.ogg": {
+      "name": "man.ogg",
+      "url": "assets/mus/man.ogg",
+      "format": "ogg",
+      "sizeBytes": 140530
     }
   },
   "objects": {

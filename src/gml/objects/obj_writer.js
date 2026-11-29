@@ -314,18 +314,26 @@ export class obj_choicer_neo extends GMObject {
     }
 
     if (this.canchoose === 1) {
+      const audio = this._engine?.audio || refs.audio;
       if (this.mychoice >= 0 && input?.button1_p()) {
         if (this.choiced === 0) {
           this.choiced = 1;
           g.choice = this.mychoice;
+          if (audio && typeof audio.snd_play === 'function') {
+            audio.snd_play('snd_select');
+          }
           this.alarm[0] = 1;
         }
       }
       if (this.choiced === 0 && input) {
+        const prevChoice = this.mychoice;
         if (input.left_h()) this.mychoice = 0;
         if (this.choicetotal >= 1 && input.right_h()) this.mychoice = 1;
         if (this.choicetotal >= 2 && input.up_h()) this.mychoice = 2;
         if (this.choicetotal >= 3 && input.down_h()) this.mychoice = 3;
+        if (this.mychoice !== prevChoice && audio && typeof audio.snd_play === 'function') {
+          audio.snd_play('snd_menumove');
+        }
       }
     }
 

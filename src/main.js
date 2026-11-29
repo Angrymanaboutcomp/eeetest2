@@ -40,6 +40,7 @@ import {
   initItemDatabases,
 } from './gml/scripts/scr_darkmenu_ui.js';
 import { registerMusicObjects } from './gml/scripts/scr_music.js';
+import { scr_text } from './gml/scripts/scr_text.js';
 
 import { obj_mainchara } from './gml/objects/obj_mainchara.js';
 import { obj_caterpillarchara } from './gml/objects/obj_caterpillarchara.js';
@@ -53,9 +54,12 @@ import { obj_darkcontroller } from './gml/objects/obj_darkcontroller.js';
 import { registerDialogueObjects } from './gml/objects/obj_dialoguer.js';
 import { registerDoorObjects } from './gml/objects/obj_door.js';
 import { registerMusicerObjects } from './gml/objects/obj_musicer.js';
+import { registerBlocktreeObjects } from './gml/objects/obj_blocktree_bg.js';
+import { registerCityManObjects } from './gml/objects/obj_ch2_room_city_man.js';
 
 import { registerWhiteTestRoom } from './rooms/rm_white_test.js';
 import { registerBlackTestRoom } from './rooms/rm_black_test.js';
+import { registerManTreeRoom } from './rooms/rm_man_tree.js';
 import { createModAPI } from './mods/ModAPI.js';
 import { ENABLED as EXAMPLE_MOD_ENABLED, initExampleMod } from './mods/example_mod.js';
 
@@ -301,6 +305,7 @@ export async function bootstrap(options = {}) {
   setLangGlobals(global);
   setLangRenderer(renderer);
   registerDarkMenuDatabaseHooks(global);
+  global.scr_text = scr_text;
 
   // Register all GML object classes on InstanceManager
   instances.registerObjects({
@@ -317,6 +322,8 @@ export async function bootstrap(options = {}) {
   registerMusicObjects(instances);
   registerDoorObjects(instances);
   registerMusicerObjects(instances);
+  registerBlocktreeObjects(instances);
+  registerCityManObjects(instances);
 
   // Load English localization (88% -> 93%)
   bootState.statusText = 'LOADING TEXT...';
@@ -331,6 +338,7 @@ export async function bootstrap(options = {}) {
 
   registerWhiteTestRoom(roomManager);
   registerBlackTestRoom(roomManager);
+  registerManTreeRoom(roomManager);
 
   // Prefetch initial room music bytes (no AudioContext created before user click)
   bootState.statusText = 'LOADING MUSIC...';

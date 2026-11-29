@@ -377,6 +377,12 @@ export class obj_darkcontroller extends GMObject {
       if (ch === 3) { this.havechar[2] = 1; this.charpos[2] = i; }
       if (ch === 4) { this.havechar[3] = 1; this.charpos[3] = i; }
     }
+    if (this.chartotal > 0 && Array.isArray(global.submenucoord)) {
+      if ((global.submenucoord[5] ?? 0) >= this.chartotal) global.submenucoord[5] = 0;
+      if ((global.submenucoord[10] ?? 0) >= this.chartotal) global.submenucoord[10] = 0;
+      if ((global.submenucoord[20] ?? 0) >= this.chartotal) global.submenucoord[20] = 0;
+      if ((global.submenucoord[22] ?? 0) >= this.chartotal) global.submenucoord[22] = 0;
+    }
   }
 
   onAlarm(index) {

@@ -699,12 +699,25 @@ export class Renderer {
 
     const tinted = this._getTintedCanvas(cacheKey, img, sx, sy, sw, sh, color);
     const ctx = this.ctx;
+    const dx = Number(x) || 0;
+    const dy = Number(y) || 0;
+    if (xscale === 1 && yscale === 1) {
+      const prevAlpha = ctx.globalAlpha;
+      ctx.globalAlpha = a;
+      ctx.imageSmoothingEnabled = false;
+      if (tinted) {
+        ctx.drawImage(tinted, cl, ct, cw, ch, dx, dy, cw, ch);
+      } else {
+        ctx.drawImage(img, sx + cl, sy + ct, cw, ch, dx, dy, cw, ch);
+      }
+      ctx.globalAlpha = prevAlpha;
+      return;
+    }
+
     ctx.save();
     ctx.globalAlpha = a;
-    ctx.translate(Number(x) || 0, Number(y) || 0);
-    if (xscale !== 1 || yscale !== 1) {
-      ctx.scale(Number(xscale), Number(yscale));
-    }
+    ctx.translate(dx, dy);
+    ctx.scale(Number(xscale), Number(yscale));
     ctx.imageSmoothingEnabled = false;
     if (tinted) {
       ctx.drawImage(tinted, cl, ct, cw, ch, 0, 0, cw, ch);
@@ -712,6 +725,39 @@ export class Renderer {
       ctx.drawImage(img, sx + cl, sy + ct, cw, ch, 0, 0, cw, ch);
     }
     ctx.restore();
+  }
+
+  draw_background_ext(bg, x, y, xscale = 1, yscale = 1, rot = 0, color = c_white, alpha = 1) {
+    if (!this.ctx) return;
+    const a = Math.max(0, Math.min(1, Number(alpha) ?? 1));
+    if (a <= 0 || xscale === 0 || yscale === 0) return;
+
+    const resolved = this._resolveSpriteFrame(bg, 0);
+    if (!resolved) return;
+
+    const { img, sx, sy, sw, sh, cacheKey } = resolved;
+    const tinted = this._getTintedCanvas(cacheKey, img, sx, sy, sw, sh, color);
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.translate(Number(x) || 0, Number(y) || 0);
+    if (rot) {
+      ctx.rotate((-Number(rot) * Math.PI) / 180);
+    }
+    if (xscale !== 1 || yscale !== 1) {
+      ctx.scale(Number(xscale), Number(yscale));
+    }
+    ctx.imageSmoothingEnabled = false;
+    if (tinted) {
+      ctx.drawImage(tinted, 0, 0);
+    } else {
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+    }
+    ctx.restore();
+  }
+
+  draw_background_part_ext(bg, left, top, width, height, x, y, xscale = 1, yscale = 1, color = c_white, alpha = 1) {
+    this.draw_sprite_part_ext(bg, 0, left, top, width, height, x, y, xscale, yscale, color, alpha);
   }
 
   draw_sprite_stretched(sprite, subimg, x, y, w, h) {

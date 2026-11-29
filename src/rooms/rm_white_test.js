@@ -38,6 +38,8 @@ import { registerMusicObjects } from '../gml/scripts/scr_music.js';
 import { obj_dialoguer, registerDialogueObjects } from '../gml/objects/obj_dialoguer.js';
 import { registerDoorObjects } from '../gml/objects/obj_door.js';
 import { registerMusicerObjects } from '../gml/objects/obj_musicer.js';
+import { registerSaveObjects } from '../gml/objects/obj_savepoint.js';
+import { registerTimeObjects } from '../gml/scripts/scr_save.js';
 
 function _waitForDialogueCleanup(charInst, dlg) {
   if (!charInst) return;
@@ -176,6 +178,8 @@ export const rm_white_test = {
     },
     // Return marker when arriving from rm_black_test (entrance = 2)
     { object: 'obj_markerB', x: 560, y: 220 },
+    // Dark World Save Point (40x38 at 2x scale, clear walking space around it)
+    { object: 'obj_savepoint', x: 480, y: 160 },
   ],
 
   onEnter(roomManager) {
@@ -197,11 +201,18 @@ export const rm_white_test = {
       registerMusicObjects(roomManager.instances);
       registerDoorObjects(roomManager.instances);
       registerMusicerObjects(roomManager.instances);
+      registerSaveObjects(roomManager.instances);
+      registerTimeObjects(roomManager.instances);
     }
     scr_84_init_localization(global.lang || 'en');
 
-    // Initialize Ch2 Dark World party & inventory on first boot only (persists across doors)
+    // Initialize Ch2 Dark World party & inventory on first boot only (persists across doors & saves)
     initDarkWorldTestParty(global);
+
+    // Ensure persistent game-time counter exists
+    if (!i_ex(instance_find('obj_time', 0))) {
+      instance_create(0, 0, 'obj_time');
+    }
 
     // Restore full party if returning from solo Man Behind the Tree room
     if (Array.isArray(global._savedParty) && global._savedParty.length >= 3) {
@@ -223,11 +234,22 @@ export const rm_white_test = {
       });
     }
 
+    const loadedSpawn = (global._loadedSpawn && global._loadedSpawn.roomName === 'rm_white_test')
+      ? global._loadedSpawn
+      : null;
+    if (loadedSpawn) {
+      global._loadedSpawn = null;
+      global.facing = loadedSpawn.facing ?? 0;
+    }
+
+    const krisStartX = loadedSpawn ? loadedSpawn.x : 340;
+    const krisStartY = loadedSpawn ? loadedSpawn.y : 210;
+
     // Spawn Kris (obj_mainchara.create() handles entrance 2 -> obj_markerB, entrance 4 -> obj_markerC)
-    const kris = instance_create(340, 210, 'obj_mainchara');
+    const kris = instance_create(krisStartX, krisStartY, 'obj_mainchara');
     const returningViaDoor = kris && (kris.cameFromEntrance === 2 || kris.cameFromEntrance === 4);
 
-    if (returningViaDoor) {
+    if (returningViaDoor || loadedSpawn) {
       const susie = scr_makecaterpillar(kris.x - 6, kris.y - 16, 2, 0);
       if (susie) {
         susie.interactable = true;

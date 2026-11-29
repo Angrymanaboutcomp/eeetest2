@@ -254,6 +254,7 @@ export function scr_gamestart(hooks = null, g = global) {
   _initBaseMaps(g);
 
   g.chapter = 2;
+  g.version = '1.52';
   g.darkzone = 0;
   g.filechoice = 0;
   g.plot = 0;
@@ -261,6 +262,13 @@ export function scr_gamestart(hooks = null, g = global) {
   g.othername = ['', '', '', '', '', '', ''];
   g.townname = _loc('', 'scr_gamestart_slash_scr_gamestart_gml_19_0', hooks);
   g.time = 0;
+  g.lastsavedtime = 0;
+  g.lastsavedlv = 1;
+  g._loadedFromSave = false;
+  g._loadedSpawn = null;
+  g.playerX = null;
+  g.playerY = null;
+  g.playerFacing = null;
   g.fighting = 0;
   g.char = [1, 0, 0];
   g.gold = 0;
@@ -576,12 +584,26 @@ export function initDarkWorldTestParty(targetGlobal = global, options = {}) {
   const g = targetGlobal || global;
   const hooks = options.hooks || null;
 
-  if (g._darkWorldTestPartyInitialized && !options.force) {
+  if ((g._loadedFromSave || g._darkWorldTestPartyInitialized) && !options.force) {
     return g;
   }
 
+  const preserveName = options.preserveName !== false;
+  const prevTruename = preserveName && typeof g.truename === 'string' ? g.truename : '';
+  const prevOthername = preserveName && Array.isArray(g.othername) ? [...g.othername] : null;
+  const prevFilechoice = Number.isInteger(g.filechoice) ? g.filechoice : 0;
+
   scr_gamestart(hooks, g);
   g._darkWorldTestPartyInitialized = true;
+  g.filechoice = prevFilechoice;
+  if (prevTruename) {
+    g.truename = prevTruename;
+  } else if (!g.truename) {
+    g.truename = 'Kris';
+  }
+  if (prevOthername && prevOthername.some((s) => s !== '')) {
+    g.othername = prevOthername;
+  }
 
   g.chapter = 2;
   g.darkzone = 1;

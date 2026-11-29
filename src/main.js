@@ -20,6 +20,12 @@ import { AudioManager } from './engine/Audio.js';
 import { InstanceManager } from './engine/Instance.js';
 import { RoomManager } from './engine/RoomManager.js';
 import { GameLoop } from './engine/GameLoop.js';
+import {
+  ENGINE_SETTINGS,
+  getEngineSettings,
+  setEngineSetting,
+  resetEngineSettings,
+} from './engine/EngineConfig.js';
 
 import {
   global,
@@ -56,7 +62,14 @@ import { registerDoorObjects } from './gml/objects/obj_door.js';
 import { registerMusicerObjects } from './gml/objects/obj_musicer.js';
 import { registerBlocktreeObjects } from './gml/objects/obj_blocktree_bg.js';
 import { registerCityManObjects } from './gml/objects/obj_ch2_room_city_man.js';
+import { registerSaveObjects } from './gml/objects/obj_savepoint.js';
+import { registerTimeObjects, obj_time } from './gml/scripts/scr_save.js';
+import { DEVICE_OBACK_4 } from './gml/objects/DEVICE_OBACK_4.js';
+import { DEVICE_CHOICE } from './gml/objects/DEVICE_CHOICE.js';
+import { DEVICE_NAMER } from './gml/objects/DEVICE_NAMER.js';
+import { DEVICE_MENU, obj_fadein } from './gml/objects/DEVICE_MENU.js';
 
+import { registerPlaceMenuRoom } from './rooms/PLACE_MENU.js';
 import { registerWhiteTestRoom } from './rooms/rm_white_test.js';
 import { registerBlackTestRoom } from './rooms/rm_black_test.js';
 import { registerManTreeRoom } from './rooms/rm_man_tree.js';
@@ -316,6 +329,11 @@ export async function bootstrap(options = {}) {
     obj_interactable,
     obj_interactablesolid,
     obj_darkcontroller,
+    DEVICE_OBACK_4,
+    DEVICE_CHOICE,
+    DEVICE_NAMER,
+    DEVICE_MENU,
+    obj_fadein,
   });
   registerDialogueObjects(instances);
   registerDarkMenuObjects(instances);
@@ -324,6 +342,8 @@ export async function bootstrap(options = {}) {
   registerMusicerObjects(instances);
   registerBlocktreeObjects(instances);
   registerCityManObjects(instances);
+  registerSaveObjects(instances);
+  registerTimeObjects(instances);
 
   // Load English localization (88% -> 93%)
   bootState.statusText = 'LOADING TEXT...';
@@ -336,6 +356,7 @@ export async function bootstrap(options = {}) {
   initItemDatabases();
   audio.syncVolumeFlags(global);
 
+  registerPlaceMenuRoom(roomManager);
   registerWhiteTestRoom(roomManager);
   registerBlackTestRoom(roomManager);
   registerManTreeRoom(roomManager);
@@ -343,8 +364,12 @@ export async function bootstrap(options = {}) {
   // Prefetch initial room music bytes (no AudioContext created before user click)
   bootState.statusText = 'LOADING MUSIC...';
   bootState.targetProgress = 0.96;
+  const bootSettings = getEngineSettings();
   const musicKeys = Object.keys(manifest?.music || {});
-  const initialTrack = musicKeys.includes('castletown.ogg') ? 'castletown.ogg' : (musicKeys[0] || null);
+  const preferredInitial = bootSettings.enableSaveSelect
+    ? (musicKeys.includes('menu.ogg') ? 'menu.ogg' : (musicKeys.includes('AUDIO_STORY.ogg') ? 'AUDIO_STORY.ogg' : null))
+    : (musicKeys.includes('castletown.ogg') ? 'castletown.ogg' : null);
+  const initialTrack = preferredInitial || (musicKeys.includes('castletown.ogg') ? 'castletown.ogg' : (musicKeys[0] || null));
   if (initialTrack) {
     await audio.prefetch(initialTrack);
   }
@@ -361,6 +386,16 @@ export async function bootstrap(options = {}) {
 
   // Initialize ModAPI & expose global inspection handles
   const modAPI = createModAPI(engine);
+  modAPI.ENGINE_SETTINGS = ENGINE_SETTINGS;
+  modAPI.EngineConfig = {
+    ENGINE_SETTINGS,
+    getEngineSettings,
+    setEngineSetting,
+    resetEngineSettings,
+  };
+  modAPI.getEngineSettings = getEngineSettings;
+  modAPI.setEngineSetting = setEngineSetting;
+  modAPI.resetEngineSettings = resetEngineSettings;
   if (typeof window !== 'undefined') {
     window.ModAPI = modAPI;
   }
@@ -392,8 +427,15 @@ export async function bootstrap(options = {}) {
 
     installPageInputAndAudioGuards(canvas, audio);
 
-    // Enter starting room (spawns Kris, Susie, Ralsei, obj_darkcontroller, and obj_musicer)
-    roomManager.room_goto('rm_white_test');
+    // Ensure persistent play timer exists before entering rooms
+    if (!instances.instance_exists('obj_time')) {
+      instances.instance_create(0, 0, obj_time);
+    }
+
+    // Enter PLACE_MENU (Save Select) when enableSaveSelect is true, else skip straight to rm_white_test
+    const currentSettings = getEngineSettings();
+    const startRoom = currentSettings.enableSaveSelect ? 'PLACE_MENU' : 'rm_white_test';
+    roomManager.room_goto(startRoom);
     if (EXAMPLE_MOD_ENABLED) {
       initExampleMod(modAPI);
     }
@@ -419,6 +461,13 @@ export async function bootstrap(options = {}) {
     gameLoop,
     manifest,
     ModAPI: modAPI,
+    ENGINE_SETTINGS,
+    EngineConfig: {
+      ENGINE_SETTINGS,
+      getEngineSettings,
+      setEngineSetting,
+      resetEngineSettings,
+    },
     bootState,
     ready: true,
     started: false,

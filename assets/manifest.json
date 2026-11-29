@@ -3,12 +3,12 @@
     "game": "DELTARUNE Chapter 2",
     "gmlFilesCount": 5840,
     "spriteTotalInData": 3382,
-    "spriteExportedCount": 939,
-    "spriteFrameCount": 3021,
+    "spriteExportedCount": 945,
+    "spriteFrameCount": 3032,
     "fontCount": 13,
     "soundTotalInData": 345,
     "soundExportedCount": 345,
-    "musicCount": 3,
+    "musicCount": 7,
     "objectCount": 1328
   },
   "sprites": {
@@ -15103,6 +15103,28 @@
         "assets/sprites/spr_castle_torch_white_5.png"
       ]
     },
+    "spr_giantdarkdoor": {
+      "name": "spr_giantdarkdoor",
+      "width": 180,
+      "height": 155,
+      "xorigin": 35,
+      "yorigin": 0,
+      "bbox": {
+        "left": 0,
+        "right": 179,
+        "top": 0,
+        "bottom": 154
+      },
+      "bboxmode": 0,
+      "sepmasks": "AxisAlignedRect",
+      "playbackSpeed": 1,
+      "playbackSpeedType": "FramesPerGameFrame",
+      "frameCount": 2,
+      "frames": [
+        "assets/sprites/spr_giantdarkdoor_0.png",
+        "assets/sprites/spr_giantdarkdoor_1.png"
+      ]
+    },
     "spr_blocktree_block": {
       "name": "spr_blocktree_block",
       "width": 16,
@@ -16858,6 +16880,31 @@
         "assets/sprites/button_ps4_options_0.png"
       ]
     },
+    "IMAGE_MENU_ANIMATION": {
+      "name": "IMAGE_MENU_ANIMATION",
+      "width": 320,
+      "height": 70,
+      "xorigin": 0,
+      "yorigin": 0,
+      "bbox": {
+        "left": 0,
+        "right": 319,
+        "top": 0,
+        "bottom": 69
+      },
+      "bboxmode": 0,
+      "sepmasks": "AxisAlignedRect",
+      "playbackSpeed": 1,
+      "playbackSpeedType": "FramesPerGameFrame",
+      "frameCount": 5,
+      "frames": [
+        "assets/sprites/IMAGE_MENU_ANIMATION_0.png",
+        "assets/sprites/IMAGE_MENU_ANIMATION_1.png",
+        "assets/sprites/IMAGE_MENU_ANIMATION_2.png",
+        "assets/sprites/IMAGE_MENU_ANIMATION_3.png",
+        "assets/sprites/IMAGE_MENU_ANIMATION_4.png"
+      ]
+    },
     "IMAGE_DOG": {
       "name": "IMAGE_DOG",
       "width": 27,
@@ -16878,6 +16925,27 @@
       "frames": [
         "assets/sprites/IMAGE_DOG_0.png",
         "assets/sprites/IMAGE_DOG_1.png"
+      ]
+    },
+    "IMAGE_SOUL_BLUR": {
+      "name": "IMAGE_SOUL_BLUR",
+      "width": 20,
+      "height": 20,
+      "xorigin": 0,
+      "yorigin": 0,
+      "bbox": {
+        "left": 2,
+        "right": 17,
+        "top": 2,
+        "bottom": 17
+      },
+      "bboxmode": 0,
+      "sepmasks": "AxisAlignedRect",
+      "playbackSpeed": 1,
+      "playbackSpeedType": "FramesPerGameFrame",
+      "frameCount": 1,
+      "frames": [
+        "assets/sprites/IMAGE_SOUL_BLUR_0.png"
       ]
     },
     "spr_battlemsg": {
@@ -17032,6 +17100,27 @@
       "frames": [
         "assets/sprites/spr_heart_0.png",
         "assets/sprites/spr_heart_1.png"
+      ]
+    },
+    "spr_pixel_white": {
+      "name": "spr_pixel_white",
+      "width": 4,
+      "height": 4,
+      "xorigin": 0,
+      "yorigin": 0,
+      "bbox": {
+        "left": 0,
+        "right": 3,
+        "top": 0,
+        "bottom": 3
+      },
+      "bboxmode": 2,
+      "sepmasks": "AxisAlignedRect",
+      "playbackSpeed": 1,
+      "playbackSpeedType": "FramesPerGameFrame",
+      "frameCount": 1,
+      "frames": [
+        "assets/sprites/spr_pixel_white_0.png"
       ]
     },
     "spr_heartsmall": {
@@ -18039,6 +18128,48 @@
         "assets/sprites/spr_ja_city_mice_sign_02_0.png",
         "assets/sprites/spr_ja_city_mice_sign_02_1.png",
         "assets/sprites/spr_ja_city_mice_sign_02_2.png"
+      ]
+    },
+    "IMAGE_MENU": {
+      "name": "IMAGE_MENU",
+      "width": 320,
+      "height": 260,
+      "xorigin": 0,
+      "yorigin": 0,
+      "bbox": {
+        "left": 0,
+        "right": 319,
+        "top": 0,
+        "bottom": 259
+      },
+      "bboxmode": 0,
+      "sepmasks": "AxisAlignedRect",
+      "playbackSpeed": 15,
+      "playbackSpeedType": "FramesPerSecond",
+      "frameCount": 1,
+      "frames": [
+        "assets/sprites/IMAGE_MENU_0.png"
+      ]
+    },
+    "IMAGE_DEPTH": {
+      "name": "IMAGE_DEPTH",
+      "width": 160,
+      "height": 120,
+      "xorigin": 0,
+      "yorigin": 0,
+      "bbox": {
+        "left": 0,
+        "right": 159,
+        "top": 0,
+        "bottom": 119
+      },
+      "bboxmode": 0,
+      "sepmasks": "AxisAlignedRect",
+      "playbackSpeed": 15,
+      "playbackSpeedType": "FramesPerSecond",
+      "frameCount": 1,
+      "frames": [
+        "assets/sprites/IMAGE_DEPTH_0.png"
       ]
     },
     "spr_dw_mansion_room_kris_bathbomb": {
@@ -151168,6 +151299,24 @@
     }
   },
   "music": {
+    "AUDIO_ANOTHERHIM.ogg": {
+      "name": "AUDIO_ANOTHERHIM.ogg",
+      "url": "assets/mus/AUDIO_ANOTHERHIM.ogg",
+      "format": "ogg",
+      "sizeBytes": 1169321
+    },
+    "AUDIO_DRONE.ogg": {
+      "name": "AUDIO_DRONE.ogg",
+      "url": "assets/mus/AUDIO_DRONE.ogg",
+      "format": "ogg",
+      "sizeBytes": 186541
+    },
+    "AUDIO_STORY.ogg": {
+      "name": "AUDIO_STORY.ogg",
+      "url": "assets/mus/AUDIO_STORY.ogg",
+      "format": "ogg",
+      "sizeBytes": 2149167
+    },
     "basement.ogg": {
       "name": "basement.ogg",
       "url": "assets/mus/basement.ogg",
@@ -151185,6 +151334,12 @@
       "url": "assets/mus/man.ogg",
       "format": "ogg",
       "sizeBytes": 140530
+    },
+    "menu.ogg": {
+      "name": "menu.ogg",
+      "url": "assets/mus/menu.ogg",
+      "format": "ogg",
+      "sizeBytes": 632609
     }
   },
   "objects": {

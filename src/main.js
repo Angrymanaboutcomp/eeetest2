@@ -71,12 +71,15 @@ import { DEVICE_NAMER } from './gml/objects/DEVICE_NAMER.js';
 import { DEVICE_MENU, obj_fadein } from './gml/objects/DEVICE_MENU.js';
 import { registerGameOverObjects } from './gml/objects/obj_gameover_init.js';
 import { registerFailureObjects } from './gml/objects/DEVICE_FAILURE.js';
+import { registerCutsceneObjects } from './gml/scripts/scr_cutscene.js';
+import { registerCutsceneTesterObjects } from './gml/objects/obj_cutscene_tester_objs.js';
 
 import { registerPlaceMenuRoom } from './rooms/PLACE_MENU.js';
 import { registerWhiteTestRoom } from './rooms/rm_white_test.js';
 import { registerBlackTestRoom } from './rooms/rm_black_test.js';
 import { registerManTreeRoom } from './rooms/rm_man_tree.js';
 import { registerCliffsRoom } from './rooms/rm_cliffs.js';
+import { registerCutsceneTesterRoom } from './rooms/rm_cutscene_tester.js';
 import { registerGameOverRoom } from './rooms/room_gameover.js';
 import { registerPlaceFailureRoom } from './rooms/PLACE_FAILURE.js';
 import { createModAPI } from './mods/ModAPI.js';
@@ -353,6 +356,8 @@ export async function bootstrap(options = {}) {
   registerTimeObjects(instances);
   registerGameOverObjects(instances);
   registerFailureObjects(instances);
+  registerCutsceneObjects(instances);
+  registerCutsceneTesterObjects(instances);
 
   // Load English localization (88% -> 93%)
   bootState.statusText = 'LOADING TEXT...';
@@ -370,6 +375,7 @@ export async function bootstrap(options = {}) {
   registerBlackTestRoom(roomManager);
   registerManTreeRoom(roomManager);
   registerCliffsRoom(roomManager);
+  registerCutsceneTesterRoom(roomManager);
   registerGameOverRoom(roomManager);
   registerPlaceFailureRoom(roomManager);
 

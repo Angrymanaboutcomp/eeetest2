@@ -581,7 +581,14 @@ if (doSprites)
         "spr_ja_darkmenudesc", "spr_ja_dmenu_captions", "spr_ja_face_queen",
         "spr_blocktree_parts", "spr_blocktree_block", "spr_blocktree_switch",
         "spr_egg", "spr_soliddark",
-        "spr_gameoverbg", "spr_gameoverbg_neo"
+        "spr_gameoverbg", "spr_gameoverbg_neo",
+        "spr_cutscene_03b_susie_shock_lw", "spr_npc_sign",
+        "spr_exc", "spr_emote_questionmark", "spr_emote_ellipsis",
+        "spr_realisticexplosion", "spr_slidedust",
+        "spr_forcefield_top", "spr_forcefield_middle",
+        "spr_forcefield_right", "spr_forcefield_right_middle",
+        "spr_conveyorbelt_r_blue", "spr_conveyorbelt_d_blue",
+        "spr_solidcircle", "spr_solidtall"
     };
     foreach (var s in exactExtras) exactTargetSprites.Add(s);
 

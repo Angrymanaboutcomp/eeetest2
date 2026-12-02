@@ -3,12 +3,12 @@
     "game": "DELTARUNE Chapter 2",
     "gmlFilesCount": 5840,
     "spriteTotalInData": 3382,
-    "spriteExportedCount": 961,
-    "spriteFrameCount": 3060,
+    "spriteExportedCount": 974,
+    "spriteFrameCount": 3116,
     "fontCount": 13,
     "soundTotalInData": 345,
     "soundExportedCount": 345,
-    "musicCount": 10,
+    "musicCount": 11,
     "objectCount": 1328
   },
   "sprites": {
@@ -34,6 +34,27 @@
         "assets/sprites/spr_berdly_walk_right_lw_books_1.png",
         "assets/sprites/spr_berdly_walk_right_lw_books_2.png",
         "assets/sprites/spr_berdly_walk_right_lw_books_3.png"
+      ]
+    },
+    "spr_cutscene_03b_susie_shock_lw": {
+      "name": "spr_cutscene_03b_susie_shock_lw",
+      "width": 29,
+      "height": 45,
+      "xorigin": 0,
+      "yorigin": 3,
+      "bbox": {
+        "left": 0,
+        "right": 28,
+        "top": 0,
+        "bottom": 44
+      },
+      "bboxmode": 0,
+      "sepmasks": "AxisAlignedRect",
+      "playbackSpeed": 15,
+      "playbackSpeedType": "FramesPerSecond",
+      "frameCount": 1,
+      "frames": [
+        "assets/sprites/spr_cutscene_03b_susie_shock_lw_0.png"
       ]
     },
     "button_xbox_right_trigger": {
@@ -9312,6 +9333,27 @@
         "assets/sprites/button_xbox_x_0.png"
       ]
     },
+    "spr_npc_sign": {
+      "name": "spr_npc_sign",
+      "width": 20,
+      "height": 20,
+      "xorigin": 0,
+      "yorigin": 0,
+      "bbox": {
+        "left": 0,
+        "right": 19,
+        "top": 5,
+        "bottom": 19
+      },
+      "bboxmode": 2,
+      "sepmasks": "AxisAlignedRect",
+      "playbackSpeed": 1,
+      "playbackSpeedType": "FramesPerGameFrame",
+      "frameCount": 1,
+      "frames": [
+        "assets/sprites/spr_npc_sign_0.png"
+      ]
+    },
     "spr_savepoint": {
       "name": "spr_savepoint",
       "width": 20,
@@ -9399,6 +9441,72 @@
       "frameCount": 1,
       "frames": [
         "assets/sprites/spr_event_0.png"
+      ]
+    },
+    "spr_exc": {
+      "name": "spr_exc",
+      "width": 20,
+      "height": 10,
+      "xorigin": 10,
+      "yorigin": 0,
+      "bbox": {
+        "left": 5,
+        "right": 14,
+        "top": 0,
+        "bottom": 9
+      },
+      "bboxmode": 0,
+      "sepmasks": "Precise",
+      "playbackSpeed": 1,
+      "playbackSpeedType": "FramesPerGameFrame",
+      "frameCount": 1,
+      "frames": [
+        "assets/sprites/spr_exc_0.png"
+      ]
+    },
+    "spr_emote_questionmark": {
+      "name": "spr_emote_questionmark",
+      "width": 20,
+      "height": 12,
+      "xorigin": 10,
+      "yorigin": 2,
+      "bbox": {
+        "left": 5,
+        "right": 14,
+        "top": 0,
+        "bottom": 11
+      },
+      "bboxmode": 0,
+      "sepmasks": "Precise",
+      "playbackSpeed": 1,
+      "playbackSpeedType": "FramesPerGameFrame",
+      "frameCount": 1,
+      "frames": [
+        "assets/sprites/spr_emote_questionmark_0.png"
+      ]
+    },
+    "spr_emote_ellipsis": {
+      "name": "spr_emote_ellipsis",
+      "width": 20,
+      "height": 10,
+      "xorigin": 10,
+      "yorigin": 0,
+      "bbox": {
+        "left": 5,
+        "right": 15,
+        "top": 0,
+        "bottom": 9
+      },
+      "bboxmode": 0,
+      "sepmasks": "Precise",
+      "playbackSpeed": 1,
+      "playbackSpeedType": "FramesPerGameFrame",
+      "frameCount": 4,
+      "frames": [
+        "assets/sprites/spr_emote_ellipsis_0.png",
+        "assets/sprites/spr_emote_ellipsis_1.png",
+        "assets/sprites/spr_emote_ellipsis_2.png",
+        "assets/sprites/spr_emote_ellipsis_3.png"
       ]
     },
     "spr_doorA": {
@@ -15230,6 +15338,68 @@
         "assets/sprites/spr_giantdarkdoor_1.png"
       ]
     },
+    "spr_realisticexplosion": {
+      "name": "spr_realisticexplosion",
+      "width": 71,
+      "height": 100,
+      "xorigin": 35,
+      "yorigin": 50,
+      "bbox": {
+        "left": 6,
+        "right": 70,
+        "top": 0,
+        "bottom": 97
+      },
+      "bboxmode": 0,
+      "sepmasks": "AxisAlignedRect",
+      "playbackSpeed": 1,
+      "playbackSpeedType": "FramesPerGameFrame",
+      "frameCount": 17,
+      "frames": [
+        "assets/sprites/spr_realisticexplosion_0.png",
+        "assets/sprites/spr_realisticexplosion_1.png",
+        "assets/sprites/spr_realisticexplosion_2.png",
+        "assets/sprites/spr_realisticexplosion_3.png",
+        "assets/sprites/spr_realisticexplosion_4.png",
+        "assets/sprites/spr_realisticexplosion_5.png",
+        "assets/sprites/spr_realisticexplosion_6.png",
+        "assets/sprites/spr_realisticexplosion_7.png",
+        "assets/sprites/spr_realisticexplosion_8.png",
+        "assets/sprites/spr_realisticexplosion_9.png",
+        "assets/sprites/spr_realisticexplosion_10.png",
+        "assets/sprites/spr_realisticexplosion_11.png",
+        "assets/sprites/spr_realisticexplosion_12.png",
+        "assets/sprites/spr_realisticexplosion_13.png",
+        "assets/sprites/spr_realisticexplosion_14.png",
+        "assets/sprites/spr_realisticexplosion_15.png",
+        "assets/sprites/spr_realisticexplosion_16.png"
+      ]
+    },
+    "spr_slidedust": {
+      "name": "spr_slidedust",
+      "width": 20,
+      "height": 20,
+      "xorigin": 10,
+      "yorigin": 10,
+      "bbox": {
+        "left": 0,
+        "right": 18,
+        "top": 0,
+        "bottom": 19
+      },
+      "bboxmode": 0,
+      "sepmasks": "AxisAlignedRect",
+      "playbackSpeed": 1,
+      "playbackSpeedType": "FramesPerGameFrame",
+      "frameCount": 5,
+      "frames": [
+        "assets/sprites/spr_slidedust_0.png",
+        "assets/sprites/spr_slidedust_1.png",
+        "assets/sprites/spr_slidedust_2.png",
+        "assets/sprites/spr_slidedust_3.png",
+        "assets/sprites/spr_slidedust_4.png"
+      ]
+    },
     "spr_dustpile": {
       "name": "spr_dustpile",
       "width": 63,
@@ -15274,6 +15444,102 @@
         "assets/sprites/spr_dustpile_parts_2.png",
         "assets/sprites/spr_dustpile_parts_3.png",
         "assets/sprites/spr_dustpile_parts_4.png"
+      ]
+    },
+    "spr_forcefield_top": {
+      "name": "spr_forcefield_top",
+      "width": 20,
+      "height": 20,
+      "xorigin": 0,
+      "yorigin": 0,
+      "bbox": {
+        "left": 1,
+        "right": 18,
+        "top": 1,
+        "bottom": 19
+      },
+      "bboxmode": 0,
+      "sepmasks": "AxisAlignedRect",
+      "playbackSpeed": 1,
+      "playbackSpeedType": "FramesPerGameFrame",
+      "frameCount": 4,
+      "frames": [
+        "assets/sprites/spr_forcefield_top_0.png",
+        "assets/sprites/spr_forcefield_top_1.png",
+        "assets/sprites/spr_forcefield_top_2.png",
+        "assets/sprites/spr_forcefield_top_3.png"
+      ]
+    },
+    "spr_forcefield_middle": {
+      "name": "spr_forcefield_middle",
+      "width": 20,
+      "height": 20,
+      "xorigin": 0,
+      "yorigin": 0,
+      "bbox": {
+        "left": 0,
+        "right": 19,
+        "top": 0,
+        "bottom": 19
+      },
+      "bboxmode": 1,
+      "sepmasks": "AxisAlignedRect",
+      "playbackSpeed": 1,
+      "playbackSpeedType": "FramesPerGameFrame",
+      "frameCount": 4,
+      "frames": [
+        "assets/sprites/spr_forcefield_middle_0.png",
+        "assets/sprites/spr_forcefield_middle_1.png",
+        "assets/sprites/spr_forcefield_middle_2.png",
+        "assets/sprites/spr_forcefield_middle_3.png"
+      ]
+    },
+    "spr_forcefield_right": {
+      "name": "spr_forcefield_right",
+      "width": 20,
+      "height": 20,
+      "xorigin": 0,
+      "yorigin": 0,
+      "bbox": {
+        "left": 1,
+        "right": 19,
+        "top": 1,
+        "bottom": 18
+      },
+      "bboxmode": 0,
+      "sepmasks": "AxisAlignedRect",
+      "playbackSpeed": 1,
+      "playbackSpeedType": "FramesPerGameFrame",
+      "frameCount": 4,
+      "frames": [
+        "assets/sprites/spr_forcefield_right_0.png",
+        "assets/sprites/spr_forcefield_right_1.png",
+        "assets/sprites/spr_forcefield_right_2.png",
+        "assets/sprites/spr_forcefield_right_3.png"
+      ]
+    },
+    "spr_forcefield_right_middle": {
+      "name": "spr_forcefield_right_middle",
+      "width": 20,
+      "height": 20,
+      "xorigin": 0,
+      "yorigin": 0,
+      "bbox": {
+        "left": 0,
+        "right": 19,
+        "top": 0,
+        "bottom": 19
+      },
+      "bboxmode": 1,
+      "sepmasks": "AxisAlignedRect",
+      "playbackSpeed": 1,
+      "playbackSpeedType": "FramesPerGameFrame",
+      "frameCount": 4,
+      "frames": [
+        "assets/sprites/spr_forcefield_right_middle_0.png",
+        "assets/sprites/spr_forcefield_right_middle_1.png",
+        "assets/sprites/spr_forcefield_right_middle_2.png",
+        "assets/sprites/spr_forcefield_right_middle_3.png"
       ]
     },
     "spr_blocktree_block": {
@@ -15981,6 +16247,56 @@
       "frameCount": 1,
       "frames": [
         "assets/sprites/spr_magicalglass_0.png"
+      ]
+    },
+    "spr_conveyorbelt_r_blue": {
+      "name": "spr_conveyorbelt_r_blue",
+      "width": 20,
+      "height": 20,
+      "xorigin": 0,
+      "yorigin": 0,
+      "bbox": {
+        "left": 0,
+        "right": 19,
+        "top": 0,
+        "bottom": 19
+      },
+      "bboxmode": 0,
+      "sepmasks": "AxisAlignedRect",
+      "playbackSpeed": 1,
+      "playbackSpeedType": "FramesPerGameFrame",
+      "frameCount": 5,
+      "frames": [
+        "assets/sprites/spr_conveyorbelt_r_blue_0.png",
+        "assets/sprites/spr_conveyorbelt_r_blue_1.png",
+        "assets/sprites/spr_conveyorbelt_r_blue_2.png",
+        "assets/sprites/spr_conveyorbelt_r_blue_3.png",
+        "assets/sprites/spr_conveyorbelt_r_blue_4.png"
+      ]
+    },
+    "spr_conveyorbelt_d_blue": {
+      "name": "spr_conveyorbelt_d_blue",
+      "width": 20,
+      "height": 20,
+      "xorigin": 0,
+      "yorigin": 0,
+      "bbox": {
+        "left": 0,
+        "right": 19,
+        "top": 0,
+        "bottom": 19
+      },
+      "bboxmode": 0,
+      "sepmasks": "AxisAlignedRect",
+      "playbackSpeed": 1,
+      "playbackSpeedType": "FramesPerGameFrame",
+      "frameCount": 5,
+      "frames": [
+        "assets/sprites/spr_conveyorbelt_d_blue_0.png",
+        "assets/sprites/spr_conveyorbelt_d_blue_1.png",
+        "assets/sprites/spr_conveyorbelt_d_blue_2.png",
+        "assets/sprites/spr_conveyorbelt_d_blue_3.png",
+        "assets/sprites/spr_conveyorbelt_d_blue_4.png"
       ]
     },
     "spr_darkbulb1_switch_1": {
@@ -151694,6 +152010,12 @@
       "url": "assets/mus/creepylandscape.ogg",
       "format": "ogg",
       "sizeBytes": 856835
+    },
+    "lancer.ogg": {
+      "name": "lancer.ogg",
+      "url": "assets/mus/lancer.ogg",
+      "format": "ogg",
+      "sizeBytes": 1155941
     },
     "man.ogg": {
       "name": "man.ogg",

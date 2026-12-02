@@ -159,8 +159,24 @@ export const rm_white_test = {
     },
     // Return marker when arriving from rm_man_tree (entrance = 4)
     { object: 'obj_markerC', x: 300, y: 14 },
-    // Bottom edge wall (y = 480..500)
-    { object: 'obj_solidblock', x: 0, y: 480, props: { image_xscale: 32, image_yscale: 1 } },
+    // Split bottom edge walls (y = 480..500) leaving centered south doorway (x = 280..360)
+    { object: 'obj_solidblock', x: 0, y: 480, props: { image_xscale: 14, image_yscale: 1 } },
+    { object: 'obj_solidblock', x: 360, y: 480, props: { image_xscale: 14, image_yscale: 1 } },
+    // South doorway leading to rm_cutscene_tester (entrance = 6 -> obj_markerE, facing down)
+    {
+      object: 'obj_doorD_musfade',
+      x: 280,
+      y: 468,
+      props: {
+        image_xscale: 4,
+        image_yscale: 1.1,
+        doorRoom: 'rm_cutscene_tester',
+        doorEntrance: 6,
+        doorFacing: 0,
+      },
+    },
+    // Return marker when arriving from rm_cutscene_tester (entrance = 6 -> obj_markerE)
+    { object: 'obj_markerE', x: 300, y: 385 },
     // Split left edge walls (x = -20..0) leaving centered west doorway (y = 180..280)
     { object: 'obj_solidblock', x: -20, y: 0, props: { image_xscale: 1, image_yscale: 9 } },
     { object: 'obj_solidblock', x: -20, y: 280, props: { image_xscale: 1, image_yscale: 10 } },
@@ -261,12 +277,13 @@ export const rm_white_test = {
     const krisStartX = loadedSpawn ? loadedSpawn.x : 340;
     const krisStartY = loadedSpawn ? loadedSpawn.y : 210;
 
-    // Spawn Kris (obj_mainchara.create() handles entrance 2 -> obj_markerB, 4 -> obj_markerC, 5 -> obj_markerD)
+    // Spawn Kris (obj_mainchara.create() handles entrance 2 -> obj_markerB, 4 -> obj_markerC, 5 -> obj_markerD, 6 -> obj_markerE)
     const kris = instance_create(krisStartX, krisStartY, 'obj_mainchara');
     const returningViaDoor = kris && (
       kris.cameFromEntrance === 2 ||
       kris.cameFromEntrance === 4 ||
-      kris.cameFromEntrance === 5
+      kris.cameFromEntrance === 5 ||
+      kris.cameFromEntrance === 6
     );
 
     if (returningViaDoor || loadedSpawn) {

@@ -325,6 +325,7 @@ export const WEB_ROOM_ENTRIES = [
   { room_name: 'rm_black_test', room_index: 901, room_id: 20901 },
   { room_name: 'rm_man_tree', room_index: 902, room_id: 20902 },
   { room_name: 'rm_cliffs', room_index: 903, room_id: 20903 },
+  { room_name: 'rm_cutscene_tester', room_index: 904, room_id: 20904 },
 ];
 
 // Full Ch2 scr_get_room_list() table (from gml_GlobalScript_scr_get_room_by_id.gml)
@@ -530,7 +531,8 @@ export function scr_get_valid_room(chapter, roomIdOrName, _plot = 0) {
     resolvedName === 'rm_white_test' ||
     resolvedName === 'rm_black_test' ||
     resolvedName === 'rm_man_tree' ||
-    resolvedName === 'rm_cliffs'
+    resolvedName === 'rm_cliffs' ||
+    resolvedName === 'rm_cutscene_tester'
   ) {
     return resolvedName;
   }
@@ -560,6 +562,9 @@ export function scr_roomname(arg0) {
   }
   if (arg0 === 'rm_cliffs' || arg0 === 'room_dark_wobbles' || arg0 === 903 || arg0 === 20903) {
     return stringsetloc('Cliffs', 'scr_roomname_web_cliffs');
+  }
+  if (arg0 === 'rm_cutscene_tester' || arg0 === 'room_cutscene_tester' || arg0 === 904 || arg0 === 20904 || arg0 === 20014) {
+    return stringsetloc('Cutscene Tester', 'scr_roomname_web_cutscene_tester');
   }
 
   if (arg0 === 0 || arg0 === '---') {

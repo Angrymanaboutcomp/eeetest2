@@ -27,7 +27,7 @@ import {
   fa_right,
   merge_color,
 } from '../../engine/Renderer.js';
-import { global, getRuntimeRefs } from '../globals.js';
+import { global, getRuntimeRefs, initDarkWorldTestParty } from '../globals.js';
 import {
   camerax,
   cameray,
@@ -72,6 +72,7 @@ import {
   scr_erase_save,
   scr_delete_everything,
   scr_load,
+  scr_tempsave,
 } from '../scripts/scr_save.js';
 import { obj_persistentfadein, registerDoorObjects } from './obj_door.js';
 
@@ -866,6 +867,17 @@ export class DEVICE_MENU extends GMObject {
     this.TWOBUFFER -= 1;
 
     if (this.STARTGAME === 1) {
+      const ch1ContinueFlag = global.flag?.[914] ?? 0;
+      initDarkWorldTestParty(global);
+      if (ch1ContinueFlag !== 0) {
+        global.flag[914] = ch1ContinueFlag;
+      }
+      scr_tempsave({
+        roomName: 'rm_white_test',
+        playerX: 340,
+        playerY: 210,
+        playerFacing: 0,
+      });
       snd_free_all();
       room_goto('rm_white_test');
     }

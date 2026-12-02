@@ -57,11 +57,12 @@ import {
 const DAMAGE_FONT_CHARS = '0123456789+-%';
 
 // Source: raw_dump/gml/gml_Object_obj_dmgwriter_Create_0.gml & Draw_0.gml
+// Depth 0 from gml_GlobalScript___global_object_depths.gml
 export class obj_dmgwriter extends GMObject {
   static objectName = 'obj_dmgwriter';
 
   create() {
-    this.depth = -5000;
+    this.depth = 0;
     this.spec = 0;
     this.delaytimer = 0;
     this.delay = 2;
@@ -188,7 +189,10 @@ export class obj_dmgwriter extends GMObject {
 
     if (message === 0) {
       const text = this.damagemessage || String(this.damage ?? 0);
-      const fontSpr = renderer.getSpriteInfo(global.damagefont || 'spr_numbersfontbig');
+      const fontName = this.type === 5
+        ? (global.damagefontgold || 'spr_numbersfontbig_gold')
+        : (global.damagefont || 'spr_numbersfontbig');
+      const fontSpr = renderer.getSpriteInfo(fontName);
       if (fontSpr && Array.isArray(fontSpr.frames) && fontSpr.frames.length >= 10) {
         const glyphW = Number(fontSpr.width) || 20;
         const stepX = glyphW * sx;
@@ -197,7 +201,7 @@ export class obj_dmgwriter extends GMObject {
           const idx = DAMAGE_FONT_CHARS.indexOf(text[i]);
           if (idx >= 0) {
             draw_sprite_ext(
-              fontSpr.name || 'spr_numbersfontbig',
+              fontName,
               idx,
               startX + (i * stepX),
               this.y,
@@ -522,8 +526,31 @@ export function scr_randomtarget() {
   return scr_randomtarget_old();
 }
 
-// Source: raw_dump/gml/gml_GlobalScript_scr_gameover.gml (safe overworld adaptation)
+// Source: raw_dump/gml/gml_GlobalScript_scr_party_hpaverage.gml
+export function scr_party_hpaverage() {
+  let _totalhp = 0;
+  let _totalmaxhp = 0;
+  for (let _hpi = 0; _hpi < 3; _hpi += 1) {
+    const ch = global.char?.[_hpi] ?? 0;
+    if (ch > 0) {
+      _totalhp += Number(global.hp?.[ch]) || 0;
+      _totalmaxhp += Number(global.maxhp?.[ch]) || 0;
+    }
+  }
+  if (_totalhp > 0 && _totalmaxhp > 0) {
+    return Math.floor(_totalhp / _totalmaxhp);
+  }
+  return 0;
+}
+
+// Source: raw_dump/gml/gml_GlobalScript_scr_gameover.gml (delegates to gameover-port handler if registered, else safe fallback)
 export function scr_gameover() {
+  const handler = globalThis.__scr_gameover_handler
+    || globalThis.__scr_gameover_port
+    || globalThis.__deltaruneGameOver;
+  if (typeof handler === 'function') {
+    return handler();
+  }
   if (global._gameoverPending) return;
   global._gameoverPending = true;
   registerDamageObjects();
@@ -613,6 +640,20 @@ export function scr_damage(caller = null) {
   if (target === 4) {
     remtarget = 4;
     target = scr_randomtarget_old();
+    const hpRatio = (slot) => {
+      const ch = global.char?.[slot] ?? 0;
+      const m = Number(global.maxhp?.[ch]) || 1;
+      return (Number(global.hp?.[ch]) || 0) / m;
+    };
+    if (target < 3 && hpRatio(target) < (scr_party_hpaverage() / 2)) {
+      target = scr_randomtarget_old();
+    }
+    if (target < 3 && hpRatio(target) < (scr_party_hpaverage() / 2)) {
+      target = scr_randomtarget_old();
+    }
+    if (target === 0 && hpRatio(target) < 0.35) {
+      target = scr_randomtarget_old();
+    }
     const inst = _resolveCharInstance(target);
     if (inst) {
       inst.image_blend = c_white;

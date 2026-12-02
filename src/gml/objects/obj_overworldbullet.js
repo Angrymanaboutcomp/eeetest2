@@ -96,7 +96,7 @@ export class obj_overworldbulletparent extends GMObject {
   event_user(num) {
     // GMS2 Other_15 corresponds to event_user(5); accept 15 as alias
     if (num === 5 || num === 15) {
-      if (this.active === 1 && (global.inv ?? 0) < 0) {
+      if (this.active === 1 && (global.inv ?? 0) < 0 && !global._gameoverPending) {
         snd_stop('snd_hurt1');
         snd_play('snd_hurt1');
         if (this.target !== 3) {
@@ -104,13 +104,15 @@ export class obj_overworldbulletparent extends GMObject {
         } else {
           scr_damage_all_overworld(this);
         }
-        this.withInstances('obj_darkcontroller', (dc) => {
-          dc.charcon = 1;
-        });
-        global.interact = 1;
-        this.withInstances('obj_mainchara', (mc) => {
-          mc.alarm[1] = 7;
-        });
+        if (!global._gameoverPending) {
+          this.withInstances('obj_darkcontroller', (dc) => {
+            dc.charcon = 1;
+          });
+          global.interact = 1;
+          this.withInstances('obj_mainchara', (mc) => {
+            mc.alarm[1] = 7;
+          });
+        }
         this.hit = 1;
       }
     }
@@ -119,12 +121,14 @@ export class obj_overworldbulletparent extends GMObject {
 
 // Source: raw_dump/ch1/raw_dump/gml/gml_Object_obj_overworld_spade_Create_0.gml & Step_0.gml
 // and raw_dump/gml/gml_Object_obj_overworld_spade_Create_0.gml & Step_0.gml
+// Depth 10 from gml_GlobalScript___global_object_depths.gml
 export class obj_overworld_spade extends obj_overworldbulletparent {
   static objectName = 'obj_overworld_spade';
 
   create() {
     super.create();
     this.sprite_index = 'spr_spadebullet';
+    this.depth = 10;
     this.destroyoffscreen = false;
     this.tolerance = 0;
     this.active = 0;
@@ -139,9 +143,11 @@ export class obj_overworld_spade extends obj_overworldbulletparent {
     this.timer += 1;
     if (this.timer >= 2) {
       if (this.image_alpha < 1) {
-        this.image_alpha = Math.min(1, this.image_alpha + 0.1);
+        // Snap decimal increments to match GM2 math_set_epsilon (0.7 + 0.1*3 == 1)
+        this.image_alpha = Math.min(1, Math.round((this.image_alpha + 0.1) * 1e6) / 1e6);
       }
-      if (this.image_alpha >= 1) {
+      if (this.image_alpha >= 1 - 1e-6) {
+        this.image_alpha = 1;
         this.active = 1;
       }
     }
@@ -166,12 +172,14 @@ export class obj_overworld_spade extends obj_overworldbulletparent {
 }
 
 // Source: raw_dump/gml/gml_Object_obj_overworld_spade_homing_Create_0.gml & Step_0.gml
+// Depth 10 from gml_GlobalScript___global_object_depths.gml
 export class obj_overworld_spade_homing extends obj_overworldbulletparent {
   static objectName = 'obj_overworld_spade_homing';
 
   create() {
     super.create();
     this.sprite_index = 'spr_spadebullet';
+    this.depth = 10;
     this.destroyoffscreen = false;
     this.tolerance = 0;
     this.active = 0;
@@ -186,9 +194,10 @@ export class obj_overworld_spade_homing extends obj_overworldbulletparent {
     this.timer += 1;
     if (this.timer >= 2) {
       if (this.image_alpha < 1) {
-        this.image_alpha = Math.min(1, this.image_alpha + 0.1);
+        this.image_alpha = Math.min(1, Math.round((this.image_alpha + 0.1) * 1e6) / 1e6);
       }
-      if (this.image_alpha >= 1) {
+      if (this.image_alpha >= 1 - 1e-6) {
+        this.image_alpha = 1;
         this.active = 1;
       }
     }
@@ -214,6 +223,7 @@ export class obj_overworld_spademaker extends GMObject {
 
   create() {
     this.sprite_index = 'spr_spadebullet';
+    this.depth = 100000;
     this.timer = 0;
     this.darkamt = 0;
     this.withInstances('obj_mainchara', (mc) => {
@@ -415,13 +425,13 @@ export class obj_overworld_bulletarea extends GMObject {
   }
 }
 
-// Source: raw_dump/objects_meta.json (`obj_overworldheart`)
+// Source: raw_dump/objects_meta.json (`obj_overworldheart`) & gml_GlobalScript___global_object_depths.gml
 export class obj_overworldheart extends GMObject {
   static objectName = 'obj_overworldheart';
 
   create() {
     this.sprite_index = 'spr_heart_outline2';
-    this.depth = 0;
+    this.depth = 1000;
     this.visible = true;
     this.image_speed = 0;
   }
@@ -429,13 +439,16 @@ export class obj_overworldheart extends GMObject {
 
 // Source: raw_dump/ch1/raw_dump/gml/gml_Object_obj_battlealphaer_Create_0.gml & Draw_0.gml
 // and raw_dump/gml/gml_Object_obj_battlealphaer_Create_0.gml & Draw_0.gml
+// Default depth 950000 from gml_GlobalScript___global_object_depths.gml
 export class obj_battlealphaer extends GMObject {
   static objectName = 'obj_battlealphaer';
 
   create() {
-    global.charinstance[0] = this.instance_find('obj_mainchara', 0);
+    const mc = this.instance_find('obj_mainchara', 0);
+    if (mc) global.charinstance[0] = mc;
     global.charinstance[1] = global.cinstance?.[0] || null;
     global.charinstance[2] = global.cinstance?.[1] || null;
+    this.depth = 950000;
     this.battlealpha = 0;
     this.alpha = 0;
     this.darkamt = 0;
@@ -516,7 +529,8 @@ export class obj_wobblything_evil extends GMObject {
   static objectName = 'obj_wobblything_evil';
 
   create() {
-    global.charinstance[0] = this.instance_find('obj_mainchara', 0);
+    const mc = this.instance_find('obj_mainchara', 0);
+    if (mc) global.charinstance[0] = mc;
     this.sprite_index = 'spr_wobblything_evil';
     this.image_speed = 0;
     this.image_xscale = 2;

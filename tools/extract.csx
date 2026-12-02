@@ -580,7 +580,8 @@ if (doSprites)
         "spr_werewire_zzt_text", "spr_ja_werewire_zzt_text",
         "spr_ja_darkmenudesc", "spr_ja_dmenu_captions", "spr_ja_face_queen",
         "spr_blocktree_parts", "spr_blocktree_block", "spr_blocktree_switch",
-        "spr_egg", "spr_soliddark"
+        "spr_egg", "spr_soliddark",
+        "spr_gameoverbg", "spr_gameoverbg_neo"
     };
     foreach (var s in exactExtras) exactTargetSprites.Add(s);
 

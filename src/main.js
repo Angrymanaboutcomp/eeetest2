@@ -64,17 +64,21 @@ import { registerBlocktreeObjects } from './gml/objects/obj_blocktree_bg.js';
 import { registerCityManObjects } from './gml/objects/obj_ch2_room_city_man.js';
 import { registerHazardObjects } from './gml/objects/obj_overworldbullet.js';
 import { registerSaveObjects } from './gml/objects/obj_savepoint.js';
-import { registerTimeObjects, obj_time } from './gml/scripts/scr_save.js';
+import { registerTimeObjects, obj_time, scr_tempsave } from './gml/scripts/scr_save.js';
 import { DEVICE_OBACK_4 } from './gml/objects/DEVICE_OBACK_4.js';
 import { DEVICE_CHOICE } from './gml/objects/DEVICE_CHOICE.js';
 import { DEVICE_NAMER } from './gml/objects/DEVICE_NAMER.js';
 import { DEVICE_MENU, obj_fadein } from './gml/objects/DEVICE_MENU.js';
+import { registerGameOverObjects } from './gml/objects/obj_gameover_init.js';
+import { registerFailureObjects } from './gml/objects/DEVICE_FAILURE.js';
 
 import { registerPlaceMenuRoom } from './rooms/PLACE_MENU.js';
 import { registerWhiteTestRoom } from './rooms/rm_white_test.js';
 import { registerBlackTestRoom } from './rooms/rm_black_test.js';
 import { registerManTreeRoom } from './rooms/rm_man_tree.js';
 import { registerCliffsRoom } from './rooms/rm_cliffs.js';
+import { registerGameOverRoom } from './rooms/room_gameover.js';
+import { registerPlaceFailureRoom } from './rooms/PLACE_FAILURE.js';
 import { createModAPI } from './mods/ModAPI.js';
 import { ENABLED as EXAMPLE_MOD_ENABLED, initExampleMod } from './mods/example_mod.js';
 
@@ -347,6 +351,8 @@ export async function bootstrap(options = {}) {
   registerHazardObjects(instances);
   registerSaveObjects(instances);
   registerTimeObjects(instances);
+  registerGameOverObjects(instances);
+  registerFailureObjects(instances);
 
   // Load English localization (88% -> 93%)
   bootState.statusText = 'LOADING TEXT...';
@@ -364,6 +370,8 @@ export async function bootstrap(options = {}) {
   registerBlackTestRoom(roomManager);
   registerManTreeRoom(roomManager);
   registerCliffsRoom(roomManager);
+  registerGameOverRoom(roomManager);
+  registerPlaceFailureRoom(roomManager);
 
   // Prefetch initial room music bytes (no AudioContext created before user click)
   bootState.statusText = 'LOADING MUSIC...';
@@ -440,6 +448,9 @@ export async function bootstrap(options = {}) {
     const currentSettings = getEngineSettings();
     const startRoom = currentSettings.enableSaveSelect ? 'PLACE_MENU' : 'rm_white_test';
     roomManager.room_goto(startRoom);
+    if (!currentSettings.enableSaveSelect) {
+      scr_tempsave();
+    }
     if (EXAMPLE_MOD_ENABLED) {
       initExampleMod(modAPI);
     }

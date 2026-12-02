@@ -490,6 +490,74 @@ export class Renderer {
     return this.manifest.sprites[name] || null;
   }
 
+  /**
+   * Captures the current rendered canvas frame into a dynamic sprite entry
+   * (`sprite_create_from_surface(application_surface, ...)` equivalent for `scr_gameover`).
+   * @param {string} [name='__gameover_screenshot__']
+   * @param {number|null} [width=null]
+   * @param {number|null} [height=null]
+   * @returns {string}
+   */
+  captureScreenshotSprite(name = '__gameover_screenshot__', width = null, height = null) {
+    const spriteName = String(name || '__gameover_screenshot__');
+    const w = Number(width) > 0 ? Math.round(Number(width)) : (this.canvas?.width || this.width || 640);
+    const h = Number(height) > 0 ? Math.round(Number(height)) : (this.canvas?.height || this.height || 480);
+
+    if (!this.manifest) this.manifest = {};
+    if (!this.manifest.sprites) this.manifest.sprites = {};
+    this.deleteSprite(spriteName);
+
+    const frameKey = `data:sprite/${spriteName}`;
+    if (this.canvas && typeof document !== 'undefined') {
+      const offscreen = document.createElement('canvas');
+      offscreen.width = w;
+      offscreen.height = h;
+      const octx = offscreen.getContext('2d');
+      if (octx) {
+        octx.imageSmoothingEnabled = false;
+        octx.drawImage(this.canvas, 0, 0, this.canvas.width || w, this.canvas.height || h, 0, 0, w, h);
+        this.images.set(frameKey, offscreen);
+      }
+    }
+
+    this.manifest.sprites[spriteName] = {
+      name: spriteName,
+      width: w,
+      height: h,
+      xorigin: 0,
+      yorigin: 0,
+      playbackSpeed: 1,
+      playbackSpeedType: 'FramesPerGameFrame',
+      frames: [frameKey],
+    };
+    return spriteName;
+  }
+
+  /**
+   * Removes a dynamic sprite and frees any cached offscreen/tinted textures (`sprite_delete` equivalent).
+   * @param {string} name
+   * @returns {boolean}
+   */
+  deleteSprite(name) {
+    if (!name || !this.manifest?.sprites?.[name]) return false;
+    const spr = this.manifest.sprites[name];
+    if (Array.isArray(spr.frames)) {
+      for (const frame of spr.frames) {
+        if (typeof frame === 'string' && frame.startsWith('data:sprite/')) {
+          this.images.delete(frame);
+        }
+      }
+    }
+    const tintPrefix = `spr:${name}:`;
+    for (const key of this._tintCache.keys()) {
+      if (key.startsWith(tintPrefix)) {
+        this._tintCache.delete(key);
+      }
+    }
+    delete this.manifest.sprites[name];
+    return true;
+  }
+
   getFontInfo(name) {
     const fontName = name || this._font;
     if (!fontName) return null;

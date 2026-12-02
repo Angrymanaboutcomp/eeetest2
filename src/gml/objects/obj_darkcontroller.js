@@ -393,6 +393,20 @@ export class obj_darkcontroller extends GMObject {
     scr_itemdesc(this, global);
     scr_itemname(global);
     scr_keyiteminfo_all(this, global, this._buildCtx());
+    this._syncBattleDf();
+  }
+
+  // Source: raw_dump/gml/gml_Object_obj_mainchara_Create_0.gml:270
+  _syncBattleDf() {
+    if (!Array.isArray(global.battledf)) global.battledf = [0, 0, 0];
+    for (let i = 0; i < 3; i += 1) {
+      const ch = global.char?.[i] ?? 0;
+      global.battledf[i] =
+        (global.df?.[ch] ?? 0) +
+        (global.itemdf?.[ch]?.[0] ?? 0) +
+        (global.itemdf?.[ch]?.[1] ?? 0) +
+        (global.itemdf?.[ch]?.[2] ?? 0);
+    }
   }
 
   _buildCtx() {
@@ -1248,6 +1262,7 @@ export class obj_darkcontroller extends GMObject {
                 global.weapon[global.submenucoord[12]] = oldequip;
                 scr_weaponinfo_mine(this, global);
                 scr_weaponinfo_all(this, global);
+                this._syncBattleDf();
                 this.twobuffer = 2;
                 global.submenu = 11;
               } else if (global.submenu === 13 || global.submenu === 14) {
@@ -1258,6 +1273,7 @@ export class obj_darkcontroller extends GMObject {
                 global.armor[global.submenucoord[global.submenu]] = oldequip;
                 scr_armorinfo_mine(this, global);
                 scr_armorinfo_all(this, global);
+                this._syncBattleDf();
                 this.twobuffer = 2;
                 scr_dmenu_armor_selection_match(global);
                 global.submenu = 11;

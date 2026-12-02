@@ -9,7 +9,7 @@
 
 import { GMObject } from '../../engine/Instance.js';
 import { ENGINE_SETTINGS, getEngineSettings, resetEngineSettings } from '../../engine/EngineConfig.js';
-import { global, getRuntimeRefs, scr_gamestart } from '../globals.js';
+import { global, getRuntimeRefs, scr_gamestart, initDarkWorldTestParty } from '../globals.js';
 import {
   i_ex,
   instance_find,
@@ -662,10 +662,22 @@ function _copyArraySlice(arr, len, fallback = 0) {
   return out;
 }
 
+const NON_SAVE_ROOMS = new Set([
+  'PLACE_MENU',
+  'PLACE_LOGO',
+  'PLACE_CONTACT',
+  'PLACE_FAILURE',
+  'room_gameover',
+]);
+
 function _resolveSaveRoomName(options = {}) {
   if (options.roomName) return String(options.roomName);
   const rmName = getRuntimeRefs().roomManager?.currentRoomName || global.room_name || '';
-  if (!rmName || rmName === 'PLACE_MENU' || rmName === 'PLACE_LOGO' || rmName === 'PLACE_CONTACT') {
+  if (!rmName || NON_SAVE_ROOMS.has(rmName)) {
+    const fallback = global.room_name || '';
+    if (fallback && !NON_SAVE_ROOMS.has(fallback)) {
+      return fallback;
+    }
     return 'rm_white_test';
   }
   return rmName;
@@ -682,16 +694,22 @@ export function scr_saveprocess(slotArg, options = {}) {
 
   const roomName = _resolveSaveRoomName(options);
   const roomId = scr_get_id_by_room_index(roomName);
+  const activeRoomName = getRuntimeRefs().roomManager?.currentRoomName || roomName;
+  const inTargetRoom = activeRoomName === roomName;
   const mc = instance_find('obj_mainchara', 0);
   const playerX = options.playerX !== undefined
     ? options.playerX
-    : (mc && !mc.destroyed && roomName === (getRuntimeRefs().roomManager?.currentRoomName || roomName) ? mc.x : null);
+    : (mc && !mc.destroyed && inTargetRoom
+      ? mc.x
+      : (global.playerX !== null && global.playerX !== undefined && Number.isFinite(Number(global.playerX)) ? Number(global.playerX) : null));
   const playerY = options.playerY !== undefined
     ? options.playerY
-    : (mc && !mc.destroyed && roomName === (getRuntimeRefs().roomManager?.currentRoomName || roomName) ? mc.y : null);
+    : (mc && !mc.destroyed && inTargetRoom
+      ? mc.y
+      : (global.playerY !== null && global.playerY !== undefined && Number.isFinite(Number(global.playerY)) ? Number(global.playerY) : null));
   const playerFacing = options.playerFacing !== undefined
     ? options.playerFacing
-    : (Number(global.facing) || 0);
+    : (Number(inTargetRoom ? global.facing : (global.playerFacing ?? global.facing)) || 0);
 
   const payload = {
     format: 'deltarune_ch2_save_v1',
@@ -847,7 +865,12 @@ export function scr_load(slotOverride = undefined, options = {}) {
   snd_free_all();
 
   const filechoiceBk = slot;
+  // Preserve session tempflags (e.g. tempflag[3] Game Over retry speedup) across scr_gamestart() per DELTARUNE GML
+  const prevTempflag = Array.isArray(global.tempflag) ? [...global.tempflag] : null;
   scr_gamestart();
+  if (prevTempflag) {
+    global.tempflag = prevTempflag;
+  }
   global.filechoice = filechoiceBk;
   global.chapter = Number(data.chapter) || chapter;
 
@@ -990,6 +1013,9 @@ export function scr_load(slotOverride = undefined, options = {}) {
   global.room_name = targetRoom;
   global.entrance = 0;
   global.interact = 0;
+  global.fighting = 0;
+  global.inv = 0;
+  global._gameoverPending = false;
   global._loadedFromSave = true;
   global._darkWorldTestPartyInitialized = true;
 
@@ -1011,11 +1037,61 @@ export function scr_load(slotOverride = undefined, options = {}) {
     global._loadedSpawn = null;
   }
 
+  // Source: raw_dump/gml/gml_GlobalScript_scr_load.gml:344
+  if (slot !== 9) {
+    scr_tempsave({
+      roomName: targetRoom,
+      playerX: global.playerX,
+      playerY: global.playerY,
+      playerFacing: global.playerFacing,
+    });
+  }
+
   if (options.gotoRoom !== false && getRuntimeRefs().roomManager) {
     room_goto(targetRoom);
   }
 
   return true;
+}
+
+/**
+ * 1:1 port of GML `scr_tempsave()` using temporary slot 9 (`filech2_9`).
+ * Source: raw_dump/gml/gml_GlobalScript_scr_tempsave.gml
+ */
+export function scr_tempsave(options = {}) {
+  const filechoicebk2 = global.filechoice;
+  global.filechoice = 9;
+  const payload = scr_saveprocess(global.filechoice, options);
+  global.filechoice = filechoicebk2;
+  return payload;
+}
+
+/**
+ * 1:1 port of GML `scr_tempload()` restoring temporary slot 9 (`filech2_9`).
+ * Source: raw_dump/gml/gml_GlobalScript_scr_tempload.gml
+ */
+export function scr_tempload(options = {}) {
+  const filechoicebk3 = global.filechoice;
+  global.filechoice = 9;
+  global._gameoverPending = false;
+  const loaded = scr_load(9, options);
+  global.filechoice = filechoicebk3;
+  if (!loaded) {
+    snd_free_all();
+    const prevTempflag = Array.isArray(global.tempflag) ? [...global.tempflag] : null;
+    initDarkWorldTestParty(global, { force: true });
+    if (prevTempflag) {
+      global.tempflag = prevTempflag;
+    }
+    global._gameoverPending = false;
+    global.interact = 0;
+    global.fighting = 0;
+    global.inv = 0;
+    if (options.gotoRoom !== false && getRuntimeRefs().roomManager) {
+      room_goto('rm_white_test');
+    }
+  }
+  return loaded;
 }
 
 // --- DEVICE_MENU Save Management Helpers ---
@@ -1220,6 +1296,7 @@ const NON_GAMEPLAY_ROOMS = new Set([
   'PLACE_LOGO',
   'PLACE_CONTACT',
   'PLACE_FAILURE',
+  'room_gameover',
   'PLACE_NAMING_JIKKEN',
 ]);
 

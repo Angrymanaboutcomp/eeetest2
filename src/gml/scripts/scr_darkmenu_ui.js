@@ -298,6 +298,7 @@ function drawHpNumberText(renderer, xRight, yTop, value) {
 
 /**
  * GML scr_charbox()
+ * Source: raw_dump/gml/gml_GlobalScript_scr_charbox.gml
  * Draws bottom party character HUD cards for active Dark World party members.
  */
 export function scr_charbox(controller = null, rendererArg = null) {

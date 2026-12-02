@@ -3,12 +3,12 @@
     "game": "DELTARUNE Chapter 2",
     "gmlFilesCount": 5840,
     "spriteTotalInData": 3382,
-    "spriteExportedCount": 959,
-    "spriteFrameCount": 3058,
+    "spriteExportedCount": 961,
+    "spriteFrameCount": 3060,
     "fontCount": 13,
     "soundTotalInData": 345,
     "soundExportedCount": 345,
-    "musicCount": 8,
+    "musicCount": 10,
     "objectCount": 1328
   },
   "sprites": {
@@ -16428,6 +16428,27 @@
         "assets/sprites/spr_dogcar_1.png"
       ]
     },
+    "spr_gameoverbg": {
+      "name": "spr_gameoverbg",
+      "width": 422,
+      "height": 182,
+      "xorigin": 0,
+      "yorigin": 0,
+      "bbox": {
+        "left": 0,
+        "right": 421,
+        "top": 0,
+        "bottom": 181
+      },
+      "bboxmode": 0,
+      "sepmasks": "AxisAlignedRect",
+      "playbackSpeed": 1,
+      "playbackSpeedType": "FramesPerGameFrame",
+      "frameCount": 1,
+      "frames": [
+        "assets/sprites/spr_gameoverbg_0.png"
+      ]
+    },
     "spr_kris_fell": {
       "name": "spr_kris_fell",
       "width": 54,
@@ -21311,6 +21332,27 @@
         "assets/sprites/spr_headthrash_1.png",
         "assets/sprites/spr_headthrash_2.png",
         "assets/sprites/spr_headthrash_3.png"
+      ]
+    },
+    "spr_gameoverbg_neo": {
+      "name": "spr_gameoverbg_neo",
+      "width": 320,
+      "height": 90,
+      "xorigin": 0,
+      "yorigin": 0,
+      "bbox": {
+        "left": 5,
+        "right": 314,
+        "top": 0,
+        "bottom": 89
+      },
+      "bboxmode": 0,
+      "sepmasks": "AxisAlignedRect",
+      "playbackSpeed": 1,
+      "playbackSpeedType": "FramesPerGameFrame",
+      "frameCount": 1,
+      "frames": [
+        "assets/sprites/spr_gameoverbg_neo_0.png"
       ]
     },
     "spr_whitepx_10": {
@@ -151610,6 +151652,18 @@
       "url": "assets/mus/AUDIO_ANOTHERHIM.ogg",
       "format": "ogg",
       "sizeBytes": 1169321
+    },
+    "AUDIO_DARKNESS.ogg": {
+      "name": "AUDIO_DARKNESS.ogg",
+      "url": "assets/mus/AUDIO_DARKNESS.ogg",
+      "format": "ogg",
+      "sizeBytes": 709036
+    },
+    "AUDIO_DEFEAT.ogg": {
+      "name": "AUDIO_DEFEAT.ogg",
+      "url": "assets/mus/AUDIO_DEFEAT.ogg",
+      "format": "ogg",
+      "sizeBytes": 361145
     },
     "AUDIO_DRONE.ogg": {
       "name": "AUDIO_DRONE.ogg",

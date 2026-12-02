@@ -63,14 +63,11 @@ export class obj_mainchara extends GMObject {
     this.battleheart = this.instance_create(this.x, this.y, 'obj_overworldheart');
     if (this.battleheart) {
       this.battleheart.sprite_index = 'spr_heart_outline2';
-      this.battleheart.depth = 0;
       this.battleheart.image_alpha = 0;
       this.battleheart.image_speed = 0;
     }
     this.battlealpha = 0;
     this.becamebattle = 0;
-    this.hurt = 0;
-    this.hurttimer = 0;
     this.sliding = 0;
     this.becamesword = 0;
     this.swordmode = 0;
@@ -205,8 +202,12 @@ export class obj_mainchara extends GMObject {
     this.myheight = this.sprite_height;
 
     for (let i = 0; i < 3; i += 1) {
-      const c = global.char[i];
-      global.battledf[i] = global.df[c] + global.itemdf[c][0] + global.itemdf[c][1] + global.itemdf[c][2];
+      const c = global.char?.[i] ?? 0;
+      global.battledf[i] =
+        (global.df?.[c] ?? 0) +
+        (global.itemdf?.[c]?.[0] ?? 0) +
+        (global.itemdf?.[c]?.[1] ?? 0) +
+        (global.itemdf?.[c]?.[2] ?? 0);
     }
 
     global.charinstance[0] = this;
@@ -810,17 +811,9 @@ export class obj_mainchara extends GMObject {
       }
     }
 
-    if (this.hurt === 1) {
-      this.hurttimer += 1;
-      if (this.hurttimer > 15) {
-        this.hurttimer = 0;
-        this.hurt = 0;
-      }
-    }
-
     // Overworld bullet / heart hitbox collision (Source: obj_mainchara_Step_0.gml)
     if (this.battlemode === 1) {
-      global.inv -= 1;
+      global.inv = (Number(global.inv) || 0) - 1;
       if (global.inv < 0 && global.interact !== 3) {
         this._checkOverworldBulletHits();
       }
@@ -833,8 +826,8 @@ export class obj_mainchara extends GMObject {
       if (this.battlealpha < 0.8 && this.drawbattlemode) {
         this.battlealpha = Math.min(0.8, this.battlealpha + 0.04);
       }
-      global.heartx = (this.x + 12) - __view_get(e__VW.XView, 0);
-      global.hearty = (this.y + 40) - __view_get(e__VW.YView, 0);
+      global.heartx = ((Number(this.x) || 0) + 12) - (__view_get(e__VW.XView, 0) || 0);
+      global.hearty = ((Number(this.y) || 0) + 40) - (__view_get(e__VW.YView, 0) || 0);
     } else if (this.battlealpha > 0) {
       this.battlealpha = Math.max(0, this.battlealpha - 0.08);
     }
@@ -892,12 +885,7 @@ export class obj_mainchara extends GMObject {
   }
 
   draw(renderer) {
-    const hurtFlash = this.hurt === 1 && (Math.floor(this.hurttimer / 2) % 2 === 0);
-    const prevBlend = this.image_blend;
-    if (hurtFlash) {
-      this.image_blend = c_red;
-    }
-
+    // Source: raw_dump/gml/gml_Object_obj_mainchara_Draw_0.gml (Ch1 & Ch2 never flash c_red in overworld)
     if (this.swordmode === 0) {
       this.draw_self(renderer);
     }
@@ -917,8 +905,8 @@ export class obj_mainchara extends GMObject {
     }
 
     if (this.battlemode === 1) {
-      global.heartx = (this.x + 12) - __view_get(e__VW.XView, 0);
-      global.hearty = (this.y + 40) - __view_get(e__VW.YView, 0);
+      global.heartx = ((Number(this.x) || 0) + 12) - (__view_get(e__VW.XView, 0) || 0);
+      global.hearty = ((Number(this.y) || 0) + 40) - (__view_get(e__VW.YView, 0) || 0);
     }
 
     if (this.battleheart) {
@@ -936,13 +924,9 @@ export class obj_mainchara extends GMObject {
       } else if (this.sprite_index === 'spr_krisd_slide') {
         draw_sprite_ext('spr_krisd_slide_heart', this.image_index, this.x, this.y, this.image_xscale, this.image_yscale, 0, this.image_blend, this.battlealpha);
       }
-      const invBlink = (global.inv ?? 0) > 0 && (Math.floor(global.inv / 2) % 2 === 1);
-      const outlineAlpha = invBlink ? this.battlealpha * 0.6 : this.battlealpha * 2;
-      draw_sprite_ext('spr_heart_outline2', 0, this.x + 12, this.y + 40, 1, 1, 0, hurtFlash ? c_red : c_white, outlineAlpha);
     }
-
-    if (hurtFlash) {
-      this.image_blend = prevBlend;
+    if (this.battlealpha > 0) {
+      draw_sprite_ext('spr_heart_outline2', 0, this.x + 12, this.y + 40, 1, 1, 0, c_white, this.battlealpha * 2);
     }
 
     if (this.battlemode === 4) {
